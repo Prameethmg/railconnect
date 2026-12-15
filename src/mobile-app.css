@@ -1,0 +1,312 @@
+.shell-demo-pill { display: none; }
+
+.mobile-app-shell {
+  --ink: #0f172a;
+  --navy: #1e3a8a;
+  --blue: #1e3a8a;
+  --blue-dark: #172e70;
+  --blue-pale: #eff4fc;
+  --surface: #f8fafc;
+  --line: #e2e8f0;
+  --signal: #10b981;
+  --passenger-display: 'Rail Inter', 'Segoe UI', sans-serif;
+  width: min(100%, 430px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+@media (min-width: 431px) {
+  body:has(.mobile-app-shell) { background: #e9eef5; }
+  .mobile-app-shell { box-shadow: 0 0 0 1px #d7e0ec, 0 18px 50px #1e3a8a14; }
+}
+
+.mobile-app-shell .site-container { width: calc(100% - 32px); }
+.mobile-app-shell .site-header__inner { height: 56px; gap: 9px; justify-content: start; }
+.mobile-app-shell .brand { gap: 8px; }
+.mobile-app-shell .brand__mark { width: 34px; height: 34px; border-radius: 10px; background: var(--navy); }
+.mobile-app-shell .brand__copy strong { font-size: 16px; }
+.mobile-app-shell .brand__copy small, .mobile-app-shell .header-nav__book { display: none; }
+.mobile-app-shell .shell-demo-pill {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--navy);
+  background: #e8effc;
+  font-size: 10px;
+  font-weight: 700;
+}
+.mobile-app-shell .header-nav { margin-inline-start: auto; }
+.mobile-app-shell .safety-trigger { width: 44px; justify-content: center; padding: 0; color: var(--navy); }
+.mobile-app-shell .safety-trigger > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mobile-app-shell .safety-trigger__desktop { display: none; }
+.mobile-app-shell .site-header .safety-panel { right: 10px; max-height: min(385px, 44dvh); }
+.mobile-app-shell .page-title h1,
+.mobile-app-shell .flow-page__title h1,
+.mobile-app-shell .payment-status-card h1,
+.mobile-app-shell .confirmation-card h1 { font-family: var(--passenger-display); font-size: clamp(26px, 7.5vw, 32px); font-weight: 750; letter-spacing: -.05em; }
+.mobile-app-shell .flow-page,
+.mobile-app-shell .booking-page { padding-top: 23px; }
+.mobile-app-shell .primary-button,
+.mobile-app-shell .secondary-button { min-height: 46px; border-radius: 12px; }
+.mobile-app-shell .flow-card,
+.mobile-app-shell .journey-card,
+.mobile-app-shell .content-card,
+.mobile-app-shell .booking-summary { border: 1px solid var(--line); border-radius: 16px; }
+.mobile-app-shell .booking-layout,
+.mobile-app-shell .checkout-layout { grid-template-columns: minmax(0, 1fr); }
+.mobile-app-shell .booking-summary,
+.mobile-app-shell .checkout-summary { position: static; }
+.mobile-app-shell .booking-methods { grid-template-columns: minmax(0, 1fr); }
+.mobile-app-shell .summary-detail strong,
+.mobile-app-shell .fare-row strong,
+.mobile-app-shell .fare-total strong,
+.mobile-app-shell .route-code,
+.mobile-app-shell .station-code,
+.mobile-app-shell .session-countdown,
+.mobile-app-shell .ticket-reference strong,
+.mobile-app-shell .payment-amount,
+.mobile-app-shell .payment-status-details strong,
+.mobile-app-shell .passenger-dock strong { font-variant-numeric: tabular-nums; }
+
+.mobile-app-shell .home-page { width: 100%; padding: 0 0 20px; }
+.mobile-app-shell .home-entry {
+  grid-template: minmax(229px, auto) auto / minmax(0, 1fr);
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.mobile-app-shell .home-photo {
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: auto;
+  align-self: stretch;
+}
+.mobile-app-shell .home-photo img {
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  object-position: 55% 46%;
+}
+.mobile-app-shell .home-photo::after {
+  inset: 0;
+  height: auto;
+  background: linear-gradient(180deg, #0f172a40, transparent 35%, #0f172ad9 76%, #0f172a);
+}
+.mobile-app-shell .home-photo figcaption {
+  inset: 9px 10px auto auto;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #0f172ae8;
+  font-size: 8px;
+}
+.mobile-app-shell .home-photo figcaption strong { font-size: 9px; }
+.mobile-app-shell .home-photo figcaption strong > span { display: none; }
+.home-hero-title {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 0 19px 42px;
+  color: #fff;
+  pointer-events: none;
+}
+.home-hero-title > span { font-size: 10px; font-weight: 750; letter-spacing: .13em; color: #d9e6fc; }
+.home-hero-title h1 { margin: 6px 0 0; font-size: clamp(28px, 8vw, 38px); font-weight: 780; letter-spacing: -.06em; line-height: 1.03; }
+.mobile-app-shell .home-entry__copy {
+  grid-area: 2 / 1;
+  align-self: start;
+  padding: 19px 16px 15px;
+  margin: -22px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 25px 25px 0 0;
+  background: #fff;
+  box-shadow: 0 -5px 20px #0f172a19;
+}
+.mobile-app-shell .home-entry__copy h2 { margin: 1px 1px 12px; font-size: 18px; letter-spacing: -.04em; }
+.mobile-app-shell .home-entry__actions { max-width: none; margin: 0; }
+.mobile-app-shell .home-action { grid-template-columns: 22px minmax(0, 1fr) 18px; min-height: 61px; }
+.mobile-app-shell .home-action small { line-height: 1.25; }
+.mobile-app-shell .home-service-note {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  padding: 13px 16px 0;
+  margin: 0;
+  border: 0;
+  font-size: 11px;
+}
+.mobile-app-shell .home-service-note a { min-height: 44px; }
+.home-assistance {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 9px;
+  border-top: 1px solid var(--line);
+}
+.home-assistance h2 { margin: 0 0 2px; font-size: 15px; letter-spacing: -.025em; }
+.home-assistance__report {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--navy);
+  background: #fff;
+  text-decoration: none;
+}
+.home-assistance__report span { display: grid; gap: 3px; font-size: 13px; }
+.home-assistance__report small { color: var(--muted); font-size: 11px; }
+.home-assistance__numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-assistance__numbers a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--navy);
+  background: #fff;
+  font-size: 11px;
+  text-decoration: none;
+}
+.home-assistance__numbers a:first-child { color: #9f2935; }
+.mobile-app-shell .home-service-note .home-replay { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-app-shell .home-service-note .home-replay { display: none; }
+}
+
+.mobile-app-shell :is(.passenger-dock, .mobile-payment-bar) {
+  position: fixed;
+  z-index: 25;
+  inset: auto 0 0;
+  display: flex;
+  width: min(100%, 430px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  margin: 0 auto;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 -5px 18px #0f172a0b;
+}
+.mobile-app-shell .desktop-payment { display: none; }
+.mobile-app-shell .booking-page:has(.mobile-payment-bar),
+.mobile-app-shell .checkout-page,
+.mobile-app-shell .ticket-page { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
+.checkout-dock > div { display: grid; gap: 3px; }
+.checkout-dock small { color: var(--muted); font-size: 11px; }
+.checkout-dock strong { font-size: 20px; }
+.checkout-dock button { min-width: 49%; }
+.mobile-app-shell .checkout-page .flow-page__title { margin-bottom: 15px; }
+.mobile-app-shell .checkout-layout { gap: 12px; }
+.mobile-app-shell .checkout-route { padding-bottom: 12px; }
+.mobile-app-shell .checkout-train { padding-block: 11px; }
+.mobile-app-shell .checkout-detail-grid { gap: 9px 12px; padding-top: 12px; }
+.mobile-app-shell .checkout-details .demo-disclaimer { margin-top: 10px; }
+.mobile-app-shell .checkout-route .route-code { color: var(--navy); font-size: 25px; letter-spacing: .02em; }
+.mobile-app-shell .checkout-route span,
+.mobile-app-shell .ticket-route span { font-size: 11px; letter-spacing: 0; }
+.mobile-app-shell .checkout-detail-grid > div:last-child { grid-column: 1 / -1; }
+
+.mobile-app-shell .payment-status-card {
+  padding: 17px 14px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: none;
+  text-align: center;
+}
+.mobile-app-shell .payment-status-icon { margin: 0 auto 11px; }
+.mobile-app-shell .payment-status-icon--success { color: #006349; background: #dcfce9; }
+.mobile-app-shell .payment-amount { display: block; margin-bottom: 12px; font-size: 34px; letter-spacing: -.06em; }
+.mobile-app-shell .payment-status-details { text-align: left; }
+.mobile-app-shell .payment-status-details strong { min-width: 0; }
+.mobile-app-shell .payment-refresh { margin-inline: auto; }
+.mobile-app-shell .payment-status-page:has(.mock-payment-controls) { padding-bottom: calc(218px + env(safe-area-inset-bottom)); }
+.mobile-app-shell .mock-payment-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+}
+.mobile-app-shell .mock-payment-controls__secondary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mobile-app-shell .mock-payment-controls__secondary button { padding-inline: 5px; font-size: 11px; }
+@media (max-height: 550px) {
+  .mobile-app-shell .payment-status-page:has(.mock-payment-controls) { padding-bottom: 24px; }
+  .mobile-app-shell .mock-payment-controls { position: static; width: 100%; margin-top: 13px; padding-inline: 0; box-shadow: none; }
+}
+
+.mobile-app-shell .digital-ticket { padding: 0; border: 1px solid var(--line); border-radius: 18px; }
+.wallet-pass-header { padding: 15px; border-radius: 17px 17px 0 0; color: #fff; background: #142955; }
+.wallet-pass-brand { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid #ffffff32; font-size: 13px; }
+.wallet-pass-brand span { margin-left: auto; color: #e6efff; font-size: 10px; font-weight: 650; text-align: right; }
+.wallet-pass-header .ticket-route { padding: 12px 0 0; border: 0; }
+.wallet-pass-header .ticket-route > svg,
+.wallet-pass-header .ticket-route span { color: #dce8ff; }
+.wallet-pass-header .route-code { color: #fff; font-size: 34px; line-height: 1; letter-spacing: .015em; }
+.wallet-pass-body { padding: 0 15px 15px; }
+.mobile-app-shell .ticket-reference strong { overflow-wrap: anywhere; font-size: 14px; }
+.mobile-app-shell .ticket-detail-grid { padding: 0 0 13px; border: 0; }
+.mobile-app-shell .ticket-detail-grid strong { font-size: 12px; }
+.ticket-perforation { position: relative; margin: 0 -15px; border-top: 1px dashed #aebed4; }
+.ticket-perforation::before,
+.ticket-perforation::after {
+  position: absolute;
+  top: -8px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+}
+.ticket-perforation::before { left: -8px; }
+.ticket-perforation::after { right: -8px; }
+.mobile-app-shell .ticket-qr-section { display: grid; justify-items: center; gap: 3px; padding: 12px 0; margin-bottom: 9px; border: 0; text-align: center; }
+.mobile-app-shell .ticket-qr-section svg { width: 160px; }
+.mobile-app-shell .ticket-notification { margin-top: 5px; }
+.mobile-app-shell .ticket-notification--delivered { border-color: #a7dfd0; color: #065f46; background: #ecfdf5; }
+.ticket-notification--delivered strong { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; background: #d2f8e7; }
+.ticket-notification--delivered strong svg { color: #087b58; }
+.mobile-app-shell .wallet-print { margin: 10px auto 0; background: transparent; }
+.mobile-app-shell .ticket-actions > * { flex: 1; }
+
+.mobile-app-shell .rc-intro { width: min(100%, 430px); min-height: 100dvh; margin-inline: auto; }
+.mobile-app-shell .rc-intro-train { animation-name: mobile-train-pass; }
+.rc-intro-speed {
+  position: absolute;
+  inset: 50% auto auto 0;
+  width: 135px;
+  height: 29px;
+  opacity: .25;
+  background:
+    linear-gradient(90deg, transparent, #7799d2) 0 3px / 125px 1px no-repeat,
+    linear-gradient(90deg, transparent, #7799d2) 22px 13px / 110px 1px no-repeat,
+    linear-gradient(90deg, transparent, #7799d2) 0 25px / 98px 1px no-repeat;
+  animation: mobile-train-pass .68s linear .35s both;
+}
+@keyframes mobile-train-pass {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(min(101vw, 435px)); }
+}
+
+@media print {
+  .mobile-app-shell { width: 100%; box-shadow: none; }
+  .mobile-app-shell .passenger-dock, .mobile-app-shell .wallet-print { display: none; }
+  .wallet-pass-header { print-color-adjust: exact; }
+}

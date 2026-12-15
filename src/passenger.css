@@ -1,0 +1,322 @@
+@font-face {
+  font-family: 'Rail Inter';
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rail Serif';
+  src: url('/fonts/source-serif.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #191e27;
+  --blue: #2149cb;
+  --blue-dark: #183baf;
+  --muted: #525d6d;
+  --surface: #f5f7fa;
+  --passenger-display: 'Rail Serif', Georgia, serif;
+  font-family: 'Rail Inter', 'Segoe UI', sans-serif;
+}
+
+body { min-width: 0; }
+:focus-visible { outline: 3px solid #3764e8; outline-offset: 3px; }
+.site-header { background: #fff; backdrop-filter: none; }
+.brand__mark { box-shadow: none; border-radius: 5px; }
+.brand__copy strong { letter-spacing: -.045em; }
+.brand__copy small { font-size: 10px; }
+.header-nav { gap: 24px; }
+.flow-eyebrow { font-size: 11px; letter-spacing: .14em; }
+.primary-button, .secondary-button { min-height: 46px; font-size: 13px; box-shadow: none; }
+.primary-button:hover:not(:disabled) { transform: none; }
+
+.home-page {
+  width: min(1280px, calc(100% - 72px));
+  padding-top: clamp(28px, 4vw, 60px);
+}
+.home-entry {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  min-height: clamp(480px, 43vw, 600px);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: #163eb5;
+  box-shadow: none;
+}
+.home-entry__copy {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 2 / 2 / 12;
+  align-self: center;
+  padding: clamp(24px, 4vw, 58px);
+  margin-block: 28px;
+  background: #fff;
+  box-shadow: 14px 19px 0 #0b20664a;
+}
+.home-entry__copy h1 {
+  max-width: none;
+  margin: 14px 0 19px;
+  font: 560 clamp(37px, 5.2vw, 76px)/.96 var(--passenger-display);
+  letter-spacing: -.065em;
+}
+.home-entry__copy h1 em { display: block; color: var(--blue-dark); font-style: normal; }
+.home-entry__copy > p { max-width: 35ch; font-size: 15px; line-height: 1.6; }
+.home-entry__actions { display: grid; grid-template-columns: 1fr; max-width: 360px; gap: 8px; margin-top: 22px; }
+.home-action {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 18px;
+  min-height: 60px;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.home-action span { display: grid; gap: 4px; }
+.home-action strong { font-size: 14px; }
+.home-action small { font-size: 11px; font-weight: 500; }
+.home-action.secondary-button > svg { color: var(--blue); }
+.home-photo {
+  grid-area: 1 / 10 / 2 / -1;
+  display: block;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  background: #172338;
+}
+.home-photo::after {
+  height: 35%;
+  background: linear-gradient(transparent, #111b2be0);
+  pointer-events: none;
+}
+.home-photo img { position: absolute; inset: 0; min-height: 0; height: 100%; object-position: 59% 50%; filter: none; }
+.home-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 20px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+  color: #e3e9f4;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.home-photo figcaption strong { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13px; }
+.home-photo figcaption strong > span { width: 21px; height: 2px; background: #a8c0ff; }
+.home-service-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 16px;
+  margin-top: 25px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.home-service-note p { margin: 0; }
+.home-service-note a { display: inline-flex; align-items: center; gap: 6px; color: var(--blue-dark); font-weight: 650; text-underline-offset: 3px; }
+
+.passenger-booking, .checkout-page, .payment-status-page, .ticket-page { max-width: 1000px; padding-top: clamp(30px, 5vw, 62px); }
+.page-title h1, .flow-page__title h1, .payment-status-card h1, .station-display__top h1, .station-display__intro h2 {
+  font-family: var(--passenger-display);
+  font-weight: 550;
+  line-height: 1.07;
+  letter-spacing: -.05em;
+}
+.passenger-booking .page-title h1, .checkout-page .flow-page__title h1 { font-size: clamp(34px, 4.7vw, 58px); }
+.page-title p, .flow-page__title p { font-size: 14px; }
+.booking-entry { max-width: 790px; }
+.booking-entry .booking-methods { gap: 14px; margin: 20px 0 14px; }
+.booking-method-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(17px, 2.7vw, 27px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 2px 2px 9px 9px;
+  background: #fff;
+}
+.booking-method-panel h2 { margin: 0; font-size: 19px; letter-spacing: -.035em; }
+.booking-method-panel > p { margin: 0 0 5px; color: var(--muted); font-size: 13px; }
+.booking-method-panel > button { width: 100%; justify-content: space-between; margin-top: auto; }
+.booking-method-panel > .booking-method__scan { justify-content: flex-start; }
+.method-icon { color: var(--blue); }
+.coverage-note { display: flex; gap: 8px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.coverage-note svg { flex: none; color: var(--blue); }
+.qr-scanner { width: 100%; padding-top: 10px; }
+.qr-scanner__header { display: flex; justify-content: space-between; align-items: center; }
+.qr-scanner__header button { min-width: 44px; min-height: 44px; }
+.qr-scanner__video { display: block; width: 100%; max-height: 220px; aspect-ratio: 16/9; border-radius: 6px; background: #222c3b; object-fit: cover; }
+.qr-scanner p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.journey-card, .passenger-booking .content-card, .booking-summary, .flow-card, .payment-status-card, .digital-ticket {
+  box-shadow: none;
+  border-radius: 9px;
+}
+.booking-summary, .checkout-summary, .payment-status-card { border-top: 3px solid var(--blue); }
+.booking-summary .primary-button, .checkout-summary .primary-button { width: 100%; }
+.checkout-summary .primary-button { margin-top: 14px; }
+.route-source { align-self: center; color: var(--muted); font-size: 12px; }
+.route-readonly { margin-top: 12px; }
+.station-label { display: flex; align-items: center; gap: 5px; }
+.journey-station--destination .station-label { justify-content: end; }
+.station-select, .date-field input { min-height: 44px; font-size: 16px; }
+.passenger-selector__intro { display: flex; align-items: flex-start; gap: 8px; }
+.passenger-selector__intro div { display: grid; gap: 3px; }
+.passenger-icon { color: var(--blue); }
+.stepper button { width: 44px; height: 44px; }
+.summary-detail, .fare-row, .ticket-detail-grid strong, .checkout-detail-grid strong { font-size: 13px; }
+.session-countdown { font-size: 12px; font-variant-numeric: tabular-nums; }
+.payment-note, .unreserved-note, .demo-disclaimer, .fare-rule-note, .ticket-disclaimer { font-size: 12px; }
+.checkout-train small, .checkout-detail-grid span, .ticket-detail-grid span, .ticket-detail-grid small { font-size: 12px; }
+.ticket-page { max-width: 770px; }
+.ticket-warning { border: 1px solid #dfb3b5; color: #8b202a; background: #fff4f4; }
+.ticket-qr-section { margin-bottom: 14px; border-bottom: 1px dashed #b6c3d5; }
+.ticket-qr-section svg { display: block; max-width: 100%; height: auto; }
+.ticket-payment-confirmed { color: var(--blue-dark) !important; }
+.payment-status-icon--success { color: var(--blue-dark); background: var(--blue-pale); }
+.payment-refresh { margin-top: 10px; }
+.station-qr-status--live { border-color: #c2d0f7; color: var(--blue-dark); background: var(--blue-pale); }
+.station-qr-status--live > span { background: var(--blue); }
+.mock-payment-controls { padding: 16px; }
+.mock-payment-controls h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.03em; }
+.mock-payment-controls p { font-size: 12px; line-height: 1.5; }
+.loading-icon { animation: passenger-spin .85s linear infinite; }
+@keyframes passenger-spin { to { transform: rotate(360deg); } }
+
+.site-header .safety-trigger {
+  position: static;
+  min-height: 44px;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #88242c;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+}
+.site-header .safety-trigger:hover, .site-header .safety-trigger[aria-expanded="true"] { border-color: #ebced1; background: #fff6f6; }
+.site-header .safety-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: max(16px, calc((100% - 1120px) / 2));
+  bottom: auto;
+  width: min(365px, calc(100% - 32px));
+  max-height: min(405px, calc(100dvh - 160px));
+  border-radius: 8px;
+}
+.safety-heading button { display: grid; width: 44px; height: 44px; place-items: center; }
+.safety-option { display: flex; align-items: center; }
+.safety-option > svg { flex: none; }
+
+.rc-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-content: center;
+  justify-content: initial;
+  gap: 0;
+  background: #fff;
+  animation: passenger-reveal .36s cubic-bezier(.22, .61, .36, 1) 1.49s both;
+}
+.rc-intro-copy {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: center;
+  padding: 5px 22px 12px;
+  background: #fff;
+  box-shadow: 0 2px 0 #d5dfed;
+}
+.rc-intro-copy span { font-size: clamp(39px, 7vw, 74px); font-weight: 760; letter-spacing: -.085em; line-height: 1; }
+.rc-intro-copy small { margin-top: 5px; color: var(--blue); font-size: 10px; letter-spacing: .18em; }
+.rc-intro-scene {
+  --profile: clamp(695px, 84vw, 1280px);
+  grid-area: 1 / 1;
+  height: clamp(150px, 15vw, 221px);
+  margin-top: 20px;
+}
+.rc-intro-foreground {
+  position: absolute;
+  z-index: 1;
+  inset: 38% 0 0;
+  background:
+    linear-gradient(90deg, #f2f5f9, #fff 30%, #dce3ed 88%, #aebbc9) 17% top / 18px 100% no-repeat,
+    linear-gradient(90deg, #f2f5f9, #fff 30%, #dce3ed 88%, #aebbc9) 84% top / 24px 100% no-repeat;
+}
+.rc-intro-train {
+  bottom: 11px;
+  width: var(--profile);
+  animation: passenger-train 1.48s cubic-bezier(.31, .33, .68, .68) both;
+  will-change: transform;
+}
+.rc-intro-track {
+  bottom: calc(11px + var(--profile) * .0126);
+  height: 4px;
+  background: linear-gradient(transparent 1px, #8493a6 1px 2px, transparent 2px), repeating-linear-gradient(90deg, transparent 0 25px, #c4cdd8 25px 34px);
+}
+@keyframes passenger-train {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(101vw); }
+}
+@keyframes passenger-reveal {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-intro { display: none; }
+}
+
+@media (max-width: 800px) {
+  .home-page { width: min(100% - 28px, 620px); }
+  .home-entry { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 12px; }
+  .home-entry__copy { grid-area: auto; padding: 21px 22px 23px; margin: 0 12px -14px; box-shadow: 5px 7px 0 #0b20665c; }
+  .home-entry__copy h1 { font-size: clamp(39px, 9vw, 64px); }
+  .home-photo { grid-area: auto; aspect-ratio: 1.48; }
+  .home-photo img { object-position: 55% 55%; }
+  .home-photo figcaption { right: 12px; bottom: 11px; }
+  .home-entry__actions { max-width: none; }
+}
+
+@media (max-width: 600px) {
+  .header-nav { gap: 6px; }
+  .safety-trigger__desktop { display: none; }
+  .site-header .safety-trigger { padding-inline: 7px; }
+  .home-entry__copy h1 { margin-block: 10px 13px; }
+  .home-entry__copy > p { font-size: 14px; }
+  .home-entry__actions { margin-top: 18px; }
+  .home-photo { aspect-ratio: 1.39; }
+  .booking-entry .booking-methods { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .booking-method-panel { display: grid; grid-template-columns: 21px minmax(0, 1fr); align-items: center; gap: 6px 8px; }
+  .booking-method-panel > p, .booking-method-panel > button, .booking-method-panel > section { grid-column: 1 / -1; }
+  .booking-method-panel h2 { font-size: 16px; }
+  .journey-stations { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .journey-direction { display: none; }
+  .journey-station--destination { text-align: left; }
+  .journey-station--destination .station-label { justify-content: start; }
+  .checkout-detail-grid > div:last-child { grid-column: 1 / -1; }
+  .mock-payment-controls__secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mock-payment-controls__secondary > button { padding-inline: 6px; font-size: 12px; }
+  .rc-intro-scene { --profile: 690px; }
+  .rc-intro-foreground { inset-block-start: 36%; background-size: 8px 100%, 12px 100%; }
+  .home-page, .passenger-booking, .checkout-page, .payment-status-page, .ticket-page { padding-top: 26px; }
+  .mobile-payment-bar .primary-button { min-width: min(160px, 58%); font-size: 12px; }
+}
+
+@media print {
+  .ticket-page__another { display: none; }
+}

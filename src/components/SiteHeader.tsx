@@ -1,0 +1,26 @@
+import { TrainFront } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { SafetyPanel } from './SafetyPanel'
+
+export function SiteHeader() {
+  const { pathname } = useLocation()
+
+  return (
+    <header className="site-header">
+      <div className="site-container site-header__inner">
+        <Link className="brand" to="/" aria-label="RailConnect home">
+          <span className="brand__mark"><TrainFront size={21} strokeWidth={2.2} /></span>
+          <span className="brand__copy">
+            <strong>RailConnect</strong>
+            <small>Unreserved rail · Student prototype</small>
+          </span>
+        </Link>
+        <span className="shell-demo-pill">Demo</span>
+        <nav className="header-nav" aria-label="Main navigation">
+          <Link className="header-nav__book" to="/book">Book a ticket</Link>
+          <SafetyPanel key={pathname} />
+        </nav>
+      </div>
+    </header>
+  )
+}
