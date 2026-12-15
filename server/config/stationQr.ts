@@ -12,7 +12,7 @@ if (!/^\d+$/.test(rawTtlSeconds) || !Number.isSafeInteger(tokenTtlSeconds) || to
   throw new Error('STATION_QR_TOKEN_TTL_SECONDS must be a positive whole number.')
 }
 
-const publicAppBaseUrl = process.env.PUBLIC_APP_BASE_URL ?? 'http://127.0.0.1:5173'
+const publicAppBaseUrl = process.env.PUBLIC_APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://127.0.0.1:5173'
 let parsedPublicAppBaseUrl: URL
 try {
   parsedPublicAppBaseUrl = new URL(publicAppBaseUrl)

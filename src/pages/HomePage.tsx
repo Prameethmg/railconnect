@@ -15,7 +15,7 @@ export function HomePage() {
           <div className="home-entry__actions">
             <Link className="primary-button home-action" to="/book">
               <LocateFixed size={20} aria-hidden="true" />
-              <span><strong>Use my location</strong><small>Away from Delhi stations and tracks</small></span>
+              <span><strong>Use my location</strong><small>Test Delhi routes from anywhere</small></span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link className="secondary-button home-action" to="/book?method=station">

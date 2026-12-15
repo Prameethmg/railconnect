@@ -47,6 +47,7 @@ export interface DigitalTicket {
   isDemo: boolean
   notification: {
     status: 'pending' | 'processing' | 'delivered' | 'failed'
+    whatsapp: boolean
     hasMessagingIdentity: boolean
     demoMode: boolean
     deliveredAt: string | null

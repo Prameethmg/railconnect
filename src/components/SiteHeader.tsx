@@ -1,3 +1,4 @@
+import { currentLanguage, setLanguage, type Language } from '../language'
 import { TrainFront } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { SafetyPanel } from './SafetyPanel'
@@ -15,7 +16,12 @@ export function SiteHeader() {
             <small>Unreserved rail · Student prototype</small>
           </span>
         </Link>
-        <span className="shell-demo-pill">Demo</span>
+        <select className="language-select" translate="no" aria-label="Language / भाषा / ಭಾಷೆ"
+          defaultValue={currentLanguage()} onChange={event => setLanguage(event.target.value as Language)}>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="kn">ಕನ್ನಡ</option>
+        </select>
         <nav className="header-nav" aria-label="Main navigation">
           <Link className="header-nav__book" to="/book">Book a ticket</Link>
           <SafetyPanel key={pathname} />

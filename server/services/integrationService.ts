@@ -361,7 +361,7 @@ export async function checkBookingLocation(value: unknown) {
     trackMeters: Math.round(track.distanceMeters), accuracy: Math.ceil(accuracy),
     outsideCoverage: track.outsideCoverage,
   }
-  if (track.outsideCoverage) {
+  if (track.outsideCoverage && !paymentConfig.demoActionsEnabled) {
     throw new IntegrationServiceError('Outside Delhi map coverage. Direct booking is unavailable. Scan a valid station QR to book.', 422, proximity)
   }
   if (nearest.meters <= 200 + accuracy) {

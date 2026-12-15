@@ -1,3 +1,4 @@
+import { localizedSvg } from '../language'
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowRight, Check, Download, LoaderCircle, Printer, TrainFront } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
@@ -35,6 +36,50 @@ export function TicketPage() {
     return () => controller.abort()
   }, [id])
 
+  useEffect(() => {
+    if (!ticket?.notification.whatsapp || !['pending','processing'].includes(ticket.notification.status)) return
+    const timer = window.setTimeout(() => {
+      getDigitalTicket(id).then(setTicket).catch(() => {})
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [ticket, id])
+
+  async function shareTicket() {
+    if (!ticket) return
+    const qr = qrRef.current?.querySelector('svg')?.outerHTML
+    if (!qr) return
+    const svg = localizedSvg(buildTicketSvg(ticket, qr))
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+    try {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error()
+      context.drawImage(image, 0, 0)
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error()
+      const files = [new File([blob], ticket.referenceNumber + '.png', { type: 'image/png' })]
+      if (navigator.canShare?.({ files })) {
+        await navigator.share({ files })
+      } else {
+        const target = URL.createObjectURL(files[0])
+        const anchor = document.createElement('a')
+        anchor.href = target
+        anchor.download = files[0].name
+        anchor.click()
+        window.setTimeout(() => URL.revokeObjectURL(target), 1000)
+      }
+    } catch (cause) {
+      if (!(cause instanceof DOMException && cause.name === 'AbortError')) setDownloadError('Could not share the ticket. Please use Download.')
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+
   function downloadTicket() {
     if (!ticket) return
     const qrSvg = qrRef.current?.querySelector('svg')?.outerHTML ?? ''
@@ -42,7 +87,7 @@ export function TicketPage() {
       setDownloadError('The ticket QR image is not available. Refresh the ticket and try again.')
       return
     }
-    const svg = buildTicketSvg(ticket, qrSvg)
+    const svg = localizedSvg(buildTicketSvg(ticket, qrSvg))
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
     const url = window.URL.createObjectURL(blob)
     const anchor = document.createElement('a')
@@ -76,7 +121,12 @@ export function TicketPage() {
 
   const hasConfirmedDelivery =
     ticket.notification.status === 'delivered' && !ticket.notification.demoMode
-  const notificationText = ticket.notification.demoMode
+  const notificationText = ticket.notification.whatsapp
+    ? ticket.notification.status === 'delivered' ? 'Ticket submitted to WhatsApp.'
+      : ticket.notification.status === 'failed' ? 'WhatsApp delivery failed. Download your ticket below.'
+      : 'Sending your ticket to WhatsApp…'
+    : !ticket.notification.hasMessagingIdentity ? 'Choose WhatsApp in the share menu, or attach the downloaded image.'
+    : ticket.notification.demoMode
     ? ticket.notification.status === 'delivered'
       ? 'Demo delivery acknowledged — no Arattai message was sent.'
       : 'Demo delivery simulation only — no Arattai message was sent.'
@@ -85,7 +135,7 @@ export function TicketPage() {
       : !ticket.notification.hasMessagingIdentity
         ? 'No verified Arattai identity is linked. Delivery has not been sent.'
         : 'Arattai notification is pending. Delivery is not confirmed.'
-  const notificationTitle = hasConfirmedDelivery
+  const notificationTitle = ticket.notification.whatsapp ? 'WhatsApp ticket' : hasConfirmedDelivery
     ? 'Delivery confirmed'
     : ticket.notification.demoMode
       ? 'Demo messaging status'
@@ -127,6 +177,7 @@ export function TicketPage() {
         <div className={`ticket-notification${hasConfirmedDelivery ? ' ticket-notification--delivered' : ''}`}>
           <strong>{hasConfirmedDelivery && <Check size={14} aria-hidden="true" />}{notificationTitle}</strong>
           <p>{notificationText}</p>
+          <button className="secondary-button" type="button" onClick={shareTicket}>Share ticket image</button>
         </div>
         <p className="ticket-disclaimer">This is a fictional demonstration document. It is not issued by Indian Railways and is not valid for travel.</p>
         </div>

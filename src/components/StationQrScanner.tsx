@@ -80,8 +80,8 @@ export function StationQrScanner({ onToken, autoOpen = false }: { onToken: (toke
           }
         }
         timer = window.setInterval(() => { void scan() }, 350)
-      } catch (error) {
-        setMessage(error instanceof Error ? `${error.message} Choose a QR image or use the phone camera fallback.` : 'Unable to open the camera.')
+      } catch {
+        setMessage('Phone camera unavailable. Choose a QR image instead.')
       }
     }
     void start()

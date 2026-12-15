@@ -280,9 +280,16 @@ function bookingMatchesRequest(booking: Booking, request: BookingRequest) {
     (!request.trainCategory || booking.trainCategory === request.trainCategory)
 }
 
+const attachWhatsApp = database.prepare(`
+  UPDATE whatsapp_links SET booking_id = ?, language = COALESCE(?, language)
+  WHERE token_hash = ? AND booking_id IS NULL AND expires_at > ?
+`)
+
 export function createBookingIntent(
   value: unknown,
   sessionToken?: unknown,
+  whatsappToken?: unknown,
+  language?: unknown,
 ): BookingSessionResponse {
   const request = parseBookingRequest(value)
   const { quote, train } = calculateFare(request)
@@ -336,6 +343,13 @@ export function createBookingIntent(
         activeSession.userId,
         activeSession.channelIdentityId,
       )
+      if (whatsappToken) {
+        const hash = hashBookingSessionToken(whatsappToken)
+        const lang = language === 'hi' || language === 'kn' || language === 'en' ? language : null
+        if (!hash || attachWhatsApp.run(bookingId, lang, hash, createdAt).changes !== 1) {
+          throw new BookingServiceError('Booking link expired. Open a new booking from WhatsApp.', 409)
+        }
+      }
       const result = attachBookingToSession.run(
         bookingId, request.sourceId, request.destinationId, tokenHash, createdAt,
       )

@@ -61,7 +61,9 @@ export function buildTicketSvg(ticket: DigitalTicket, qrSvgMarkup: string) {
   const passengerDescription =
     `${ticket.adultCount} adult${ticket.adultCount === 1 ? '' : 's'} · ` +
     `${ticket.childCount} child${ticket.childCount === 1 ? '' : 'ren'}`
-  const messagingStatus = ticket.notification.demoMode
+  const messagingStatus = ticket.notification.whatsapp
+    ? ticket.notification.status === 'delivered' ? 'Ticket submitted to WhatsApp.' : 'WhatsApp ticket'
+    : ticket.notification.demoMode
     ? ticket.notification.status === 'delivered'
       ? 'Demo delivery acknowledged — no Arattai message was sent.'
       : 'Demo only — no Arattai message was sent.'

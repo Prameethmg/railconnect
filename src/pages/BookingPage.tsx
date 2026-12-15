@@ -217,10 +217,11 @@ export function BookingPage() {
         <h1>{token ? 'Plan your journey' : 'Book an unreserved ticket'}</h1>
         <p>{token ? 'Choose your stations, train category and passengers.' : 'Start with a location check or a rotating station QR.'} A seat is not reserved.</p>
       </div>
+      {sessionStorage.getItem('railconnect.whatsapp') && <p className="coverage-note">Your ticket will be sent to the WhatsApp chat that opened this link.</p>}
       {proximity && <section className="gps-distances" aria-label="Last location check" role="status">
         <div><span>Nearest station</span><strong>{distanceLabel(proximity.stationMeters)}</strong><span>{proximity.stationName}</span></div>
         <div><span>Nearest track</span><strong>{distanceLabel(proximity.trackMeters)}</strong><span>Railway line</span></div>
-        <small>GPS accuracy ±{proximity.accuracy} m · {proximity.outsideCoverage ? 'Delhi map only. Local distances unknown.' : 'Estimated straight-line distances at last check'}</small>
+        <small>GPS accuracy ±{proximity.accuracy} m · {proximity.outsideCoverage ? 'Remote demo · Distances refer to the Delhi map only. Local tracks are not checked.' : 'Estimated straight-line distances at last check'}</small>
       </section>}
       {loading && <div className="loading-state"><LoaderCircle size={19} className="loading-icon" /> Opening secure booking…</div>}
       {error && <div className="state-card state-card--error" role="alert"><AlertCircle size={18} /><div><strong>Booking needs attention</strong><p>{error}</p></div></div>}
@@ -229,7 +230,7 @@ export function BookingPage() {
           <div className="booking-method-panel">
             <LocateFixed className="method-icon" size={21} />
             <h2>Outside the station</h2>
-            <p>Book directly in Delhi beyond 200 m from stations and 150 m from railway tracks.</p>
+            <p>Test Delhi routes from anywhere. Near a Delhi station or track, scan the station QR.</p>
             <button className="primary-button" disabled={authorizing} onClick={authorizeLocation}>
               {authorizing ? 'Checking location…' : 'Check my location'} <ArrowRight size={17} />
             </button>

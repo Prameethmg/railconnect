@@ -70,7 +70,8 @@ test('200 m station rule includes GPS uncertainty and works outside old map cove
     }), { statusCode: 403 })
     // Midpoint of a mapped line well beyond the station radius.
     await assert.rejects(() => createLocationBookingSession(trackFix()), { statusCode: 403, message: /railway track/, proximity: { trackMeters: 0, accuracy: 10, outsideCoverage: false, stationMeters: 689, stationName: "New Delhi" } })
-    await assert.rejects(() => createLocationBookingSession({ ...demoFix(), latitude: 13 }), (error: any) => error.statusCode === 422 && error.proximity.outsideCoverage && error.proximity.trackMeters > 0)
+    const bengaluru = await createLocationBookingSession({ ...demoFix(), latitude: 12.9716, longitude: 77.5946, accuracy: 84 })
+    assert.ok(bengaluru.sessionToken && bengaluru.proximity.outsideCoverage)
     const far = await createLocationBookingSession(demoFix())
     assert.ok(far.sessionToken && far.proximity.trackMeters > 150 && far.proximity.stationMeters > 200)
   } finally {
@@ -124,7 +125,7 @@ test('location eligibility rejects missing configuration, restricted areas and i
   assert.throws(() => createBookingIntent(bookingRequest), { statusCode: 401 })
 })
 
-test('local railway geometry rejects nearby tracks across cells and fails closed outside incomplete coverage', async () => {
+test('local railway geometry rejects nearby tracks across cells and blocks incomplete data and allows remote demos', async () => {
   const previousMode = process.env.RAIL_GEOMETRY_MODE
   const nearbyPoint = { latitude: 13.009, longitude: 77, accuracy: 10, timestamp: Date.now() }
   const adjacentCellTrack = [13.0201, 77, 13.021, 77] as [number, number, number, number]
@@ -171,10 +172,8 @@ test('local railway geometry rejects nearby tracks across cells and fails closed
 
     clearRailwayGeometryCacheForTests()
     setRailwayGeometryForTests(fixture())
-    await assert.rejects(
-      () => createLocationBookingSession({ latitude: 14, longitude: 77, accuracy: 10, timestamp: Date.now() }),
-      { statusCode: 422 },
-    )
+    const remote = await createLocationBookingSession({ latitude: 14, longitude: 77, accuracy: 10, timestamp: Date.now() })
+    assert.equal(remote.proximity.outsideCoverage, true)
   } finally {
     process.env.RAIL_GEOMETRY_MODE = previousMode
     clearRailwayGeometryCacheForTests()

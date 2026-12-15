@@ -1,5 +1,7 @@
 # RailConnect
 
+See [Deploy the website and WhatsApp bot on Render](RENDER.md) for the single-service deployment and webhook setup.
+
 A mobile-first unreserved railway booking portal built with React, Vite, TypeScript, Tailwind CSS, React Router, Lucide, Node.js, Express, and SQLite (`better-sqlite3`).
 
 ## Development
@@ -21,7 +23,7 @@ The home page (`/`) is a short demonstration entry point. The `/book` page offer
 
 ## Delhi station proximity
 
-Use HTTPS or localhost and allow precise GPS. The server checks both the start of a direct booking and the final mock payment. It requires fixes no older than 30 seconds with accuracy of 100 m or better. A fix must clear both the 200 m radius around 46 Delhi railway station points from [DataMeet](https://github.com/datameet/railways/blob/master/stations.json) and the 150 m buffer along mapped railway tracks. Reported uncertainty is added to each limit. Direct booking outside the map or with unavailable data is blocked. A valid rotating station QR remains a separate booking method.
+Use HTTPS or localhost and allow precise GPS. The server checks both the start of a direct booking and the final mock payment. It requires fixes no older than 30 seconds with accuracy of 100 m or better. A fix must clear both the 200 m radius around 46 Delhi railway station points from [DataMeet](https://github.com/datameet/railways/blob/master/stations.json) and the 150 m buffer along mapped railway tracks. Reported uncertainty is added to each limit. Mock payments allow remote testing of Delhi routes outside map coverage. Distances refer only to mapped Delhi infrastructure. Missing or incomplete map data still blocks direct booking. A valid rotating station QR remains a separate booking method.
 
 The bundled offline track index is derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0 via Overpass. It covers the Delhi bounding box and a surrounding margin, not the exact administrative boundary. The query selects railway=rail and filters Metro tags. Run npm run rail:update and restart to refresh. Passenger coordinates are never sent to Overpass. RAIL_GEOMETRY_MODE=local uses station and track checks together. Legacy stations mode also checks tracks.
 

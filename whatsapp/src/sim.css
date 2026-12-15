@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+body {
+  background: #d9dbd5;
+  font-family: "Segoe UI", "Nirmala UI", "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}

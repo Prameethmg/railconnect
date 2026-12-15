@@ -30,6 +30,7 @@ interface TicketRow {
   paymentStatus: 'succeeded'
   isDemo: number
   notificationStatus: 'pending' | 'processing' | 'delivered' | 'failed'
+  whatsapp: number
   hasMessagingIdentity: number
   deliveredAt: string | null
 }
@@ -89,6 +90,7 @@ const ticketSelect = `
     payment.status AS paymentStatus,
     payment.provider = 'mock' AS isDemo,
     notification.status AS notificationStatus,
+    EXISTS(SELECT 1 FROM whatsapp_links w WHERE w.booking_id = booking.booking_id) AS whatsapp,
     booking.channel_identity_id IS NOT NULL AS hasMessagingIdentity,
     notification.delivered_at AS deliveredAt
   FROM tickets AS ticket
@@ -152,7 +154,8 @@ function mapTicket(row: TicketRow): DigitalTicket {
     isDemo: row.isDemo === 1,
     notification: {
       status: row.notificationStatus,
-      hasMessagingIdentity: row.hasMessagingIdentity === 1,
+      whatsapp: row.whatsapp === 1,
+      hasMessagingIdentity: row.hasMessagingIdentity === 1 || row.whatsapp === 1,
       demoMode: paymentConfig.demoActionsEnabled,
       deliveredAt: row.deliveredAt,
     },

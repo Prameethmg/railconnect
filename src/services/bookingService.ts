@@ -40,19 +40,22 @@ export function clearHandoffSessionToken() {
   window.sessionStorage.removeItem(handoffSessionStorageKey)
 }
 
-export function createBooking(
+export async function createBooking(
   request: BookingRequest,
   sessionToken?: string | null,
 ): Promise<BookingSessionResponse> {
   const token = sessionToken ?? getHandoffSessionToken()
-  return apiRequest<BookingSessionResponse>('/api/bookings', {
+  const whatsappToken = sessionStorage.getItem('railconnect.whatsapp')
+  const result = await apiRequest<BookingSessionResponse>('/api/bookings', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify(request),
+    body: JSON.stringify({ ...request, whatsappToken, language: document.documentElement.lang }),
   })
+  if (whatsappToken) sessionStorage.removeItem('railconnect.whatsapp')
+  return result
 }
 
 export function updateBooking(

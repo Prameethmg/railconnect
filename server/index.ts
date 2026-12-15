@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import { spawn } from 'node:child_process'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createElement } from 'react'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
@@ -7,7 +8,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { QRCodeSVG } from 'qrcode.react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { getDatabaseHealth } from './db/database.js'
+import { databasePath, getDatabaseHealth } from './db/database.js'
 import { seedDemoData } from './db/seedDemo.js'
 import {
   BookingServiceError,
@@ -104,6 +105,32 @@ app.use((_request, response, next) => {
   response.setHeader('X-Content-Type-Options', 'nosniff')
   next()
 })
+if (process.env.RUN_WHATSAPP === 'true') {
+  for (const key of ['WA_TOKEN', 'WA_PHONE_ID', 'WA_VERIFY_TOKEN', 'WA_APP_SECRET']) {
+    if (!process.env[key]?.trim()) throw new Error('Missing ' + key)
+  }
+  const bot = spawn('bun', ['src/server.ts'], {
+    cwd: resolve('whatsapp'), stdio: 'inherit',
+    env: { ...process.env, DATABASE_PATH: databasePath, PORT: '3101' },
+  })
+  bot.on('exit', () => {
+    console.error('WhatsApp process stopped. Restarting the service is required.')
+    process.exit(1)
+  })
+  process.on('exit', () => bot.kill())
+  process.on('SIGTERM', () => process.exit(0))
+  // Preserve the original request bytes for Meta's webhook signature.
+  app.all('/webhook', express.raw({ type: '*/*', limit: '1mb' }), async (request, response) => {
+    if (!['GET', 'POST'].includes(request.method)) return response.sendStatus(405)
+    const upstream = await fetch('http://127.0.0.1:3101' + request.originalUrl, {
+      method: request.method,
+      headers: { 'x-hub-signature-256': request.get('x-hub-signature-256') ?? '' },
+      body: request.method === 'POST' ? request.body : undefined,
+      signal: AbortSignal.timeout(8000),
+    })
+    response.status(upstream.status).type('text/plain').send(await upstream.text())
+  })
+}
 app.use(express.json({ limit: '16kb' }))
 
 app.get('/api/health', (_request, response) => {
@@ -242,7 +269,7 @@ app.post('/api/bookings', (request, response) => {
       return
     }
     response.status(201).json(
-      createBookingIntent(request.body, getBearerSessionToken(authorization)),
+      createBookingIntent(request.body, getBearerSessionToken(authorization), request.body?.whatsappToken, request.body?.language),
     )
   } catch (error) {
     if (error instanceof BookingServiceError) {
@@ -500,6 +527,6 @@ const handleServerError: ErrorRequestHandler = (error, _request, response, _next
 
 app.use(handleServerError)
 
-export const server = app.listen(port, '127.0.0.1', () => {
+export const server = app.listen(port, process.env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`RailConnect API listening on http://localhost:${port}`)
 })
