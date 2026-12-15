@@ -12,8 +12,9 @@
     "rail:prepare": "tsx scripts/prepareRailGeometry.ts",
     "rail:update": "powershell -ExecutionPolicy Bypass -File scripts/update-railway-geometry.ps1",
     "test": "node --import tsx --test tests/railconnect.test.ts tests/parcel.test.ts",
-    "build": "tsc -b && tsc --project tsconfig.server.json && vite build",
-    "build:render": "npm ci --omit=dev && npm run build && cd whatsapp && bun install --frozen-lockfile",
+    "build": "tsc -b && tsc --project tsconfig.server.json && vite build && npm run build:whatsapp",
+    "build:whatsapp": "cd whatsapp && bun install --frozen-lockfile && bun -e \"import QRCode from 'qrcode'; import sharp from 'sharp'; await sharp(await QRCode.toBuffer('build-check')).png().toBuffer(); console.log('WhatsApp QR image check passed')\"",
+    "build:render": "npm ci --omit=dev && npm run build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
