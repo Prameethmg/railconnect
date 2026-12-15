@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci --include=dev && npm run build && cd whatsapp && bun install --frozen-lockfile
+    buildCommand: npm run build:render
     startCommand: node --import tsx server/index.ts
     healthCheckPath: /api/health
     envVars:

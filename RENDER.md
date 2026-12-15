@@ -9,6 +9,10 @@ The website and WhatsApp bot share one free Render web service. Express serves t
 5. In Meta's WhatsApp webhook configuration, replace the old ngrok callback with the assigned HTTPS address followed by /webhook. Use the same WA_VERIFY_TOKEN. Verify and save, then ensure messages is subscribed.
 6. Send Hi from a registered WhatsApp test recipient. Use a new Open booking button, complete the simulated payment and check for the ticket in that chat. Do this before shutting down the local tunnels. Old buttons still point at ngrok. If verification fails, leave the local tunnels running and restore the previous callback.
 
+## Manual web service
+
+Use the Node runtime, main branch and an empty root directory. Set Build Command to `npm run build:render` and Start Command to `node --import tsx server/index.ts`. Use the environment variables listed in render.yaml. Keep the build tools installed because the website needs Vite and Node types and the server loads tsx.
+
 ## Wake the demo
 
 The [free service](https://render.com/docs/free) sleeps after 15 minutes without incoming traffic. Before testing WhatsApp, open /api/health on the Render URL and wait for the JSON status to show ok. Then send Hi and open a fresh booking button.

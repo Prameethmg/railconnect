@@ -13,6 +13,7 @@
     "rail:update": "powershell -ExecutionPolicy Bypass -File scripts/update-railway-geometry.ps1",
     "test": "node --import tsx --test tests/railconnect.test.ts tests/parcel.test.ts",
     "build": "tsc -b && tsc --project tsconfig.server.json && vite build",
+    "build:render": "npm ci --include=dev && npm run build && cd whatsapp && bun install --frozen-lockfile",
     "lint": "oxlint",
     "preview": "vite preview"
   },
