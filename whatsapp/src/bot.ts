@@ -57,6 +57,10 @@ export function handle(phone: string, input: Input, link?: PortalLink): Out[] {
     }
   }
   const s = sessions.get(phone);
+  if (s && input.kind === "text" && /^(menu|back|cancel|मेनू|ಮೆನು)[.!]*$/i.test(input.body.trim())) {
+    sessions.set(phone, { lang: s.lang });
+    return [menu(s.lang, T[s.lang].welcome)];
+  }
   if (!s || input.kind === "text" || input.kind === "photo")
     return [{ kind: "buttons", body: LANGUAGE_PROMPT, buttons: LANGS.map((l) => ({ id: `lang:${l}`, title: LANGUAGE_NAMES[l] })) }];
   return input.kind === "tap" ? onTap(phone, s, input.id, link) : onForm(phone, s, input.form, input.data);

@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import type { Input, Out } from "./bot.ts";
 import type { Lang } from "./data.ts";
+import { T } from "./i18n.ts";
 import { parcelStages, parcelText } from "./parcelMessages.ts";
 
 const parcelID = /^PCL-[A-F0-9]{24}$/;
@@ -13,7 +14,13 @@ const message = (body: string): Out => ({ kind: "text", body });
 const trustedTransport = (url: URL) =>
   url.protocol === "https:" || (url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname));
 
-export function parcelMenu(lang: Lang): Out {
+export function serviceMenu(out: Out, lang: Lang): Out {
+  if (out.kind !== "buttons" || !out.buttons.some(b => b.id === "book")) return out;
+  return { kind: "list", body: out.body, button: T[lang].choose,
+    rows: [out.buttons[0]!, ...parcelMenu(lang).buttons, ...out.buttons.slice(1)] };
+}
+
+export function parcelMenu(lang: Lang): Extract<Out, {kind: "buttons"}> {
   const t = parcelText[lang];
   return {
     kind: "buttons", body: t.menu,
@@ -63,6 +70,17 @@ export function parcelIntegration({
   async function handle(recipient: string, input: Input, lang: Lang): Promise<Out[] | undefined> {
     if (!/^\d{8,15}$/.test(recipient)) return;
     const t = parcelText[lang];
+    if (input.kind === "text") {
+      const command = input.body.trim().toLowerCase();
+      if (/^(parcel|parcels|पार्सल|ಪಾರ್ಸೆಲ್)$/.test(command)) {
+        waiting.delete(recipient);
+        return [parcelMenu(lang)];
+      }
+      if (/^(send|book) (a |my )?parcel$/.test(command) || command === t.book.toLowerCase())
+        input = { kind: "tap", id: "parcel:send" };
+      else if (/^track( (a |my )?parcel)?$/.test(command) || command === t.track.toLowerCase())
+        input = { kind: "tap", id: "parcel:track" };
+    }
     if (input.kind === "tap") {
       waiting.delete(recipient);
       if (input.id === "parcel:track") {
@@ -89,7 +107,7 @@ export function parcelIntegration({
     const expires = waiting.get(recipient);
     if (!expires) return;
     const value = input.body.trim();
-    if (expires <= now() || /^(hi|hello|hey|menu|start|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i.test(value)) {
+    if (expires <= now() || /^(hi|hello|hey|menu|back|cancel|start|language|मेनू|ಮೆನು|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i.test(value)) {
       waiting.delete(recipient);
       return;
     }

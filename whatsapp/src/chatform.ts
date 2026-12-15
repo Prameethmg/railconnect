@@ -7,7 +7,9 @@ import { T } from "./i18n.ts";
 type Open = { form: FormName; lang: Lang; left: Field[]; data: Record<string, string> };
 const open = new Map<string, Open>();
 
-const RESTART = /^(hi|hello|hey|menu|start|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i;
+export const closeForm = (phone: string) => open.delete(phone);
+
+const RESTART = /^(hi|hello|hey|menu|back|cancel|start|language|मेनू|ಮೆನು|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i;
 
 export function converse(phone: string, input: Input, link?: PortalLink): Out[] {
   const o = open.get(phone);

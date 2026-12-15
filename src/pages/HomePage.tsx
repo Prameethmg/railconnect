@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ExternalLink, LocateFixed, QrCode, RotateCcw, ShieldAlert } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ExternalLink, LocateFixed, Package, Search, QrCode, RotateCcw, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { RAILMADAD_URL } from '../config/assistance'
 
@@ -8,7 +8,7 @@ export function HomePage() {
       <section className="home-entry" aria-labelledby="home-heading">
         <div className="home-hero-title">
           <span>STUDENT PROTOTYPE</span>
-          <h1 id="home-heading">Unreserved rail tickets.</h1>
+          <h1 id="home-heading">Rail tickets and parcels.</h1>
         </div>
         <div className="home-entry__copy">
           <h2>Start a booking</h2>
@@ -21,6 +21,16 @@ export function HomePage() {
             <Link className="secondary-button home-action" to="/book?method=station">
               <QrCode size={20} aria-hidden="true" />
               <span><strong>Scan station QR</strong><small>Use a rotating platform code</small></span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className="secondary-button home-action" to="/parcel">
+              <Package size={20} aria-hidden="true" />
+              <span><strong>Send a parcel</strong><small>Choose stations and check the price</small></span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className="secondary-button home-action" to="/parcel/track">
+              <Search size={20} aria-hidden="true" />
+              <span><strong>Track a parcel</strong><small>Use your parcel ID</small></span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
@@ -46,7 +56,6 @@ export function HomePage() {
         </div>
       </section>
       <aside className="home-service-note" id="service-note">
-        <Link to="/parcel">Send a Parcel <ArrowDownRight size={15} aria-hidden="true" /></Link>
         <p><strong>For demonstration only.</strong> Fares are fictional, payments are simulated, and demo tickets are invalid for travel.</p>
         <Link to="/station/NDLS">View New Delhi sample station display <ArrowDownRight size={15} /></Link>
         <a className="home-replay" href="/?intro=replay"><RotateCcw size={15} aria-hidden="true" /> Replay train intro</a>

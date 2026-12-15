@@ -25,7 +25,7 @@ Use fictional names, numbers, addresses and contents at the presentation. A curr
 
 ## WhatsApp bot setup
 
-In the combined service, Express passes `WHATSAPP_PARCEL_KEY` to the bot and points it to the private loopback API. Set `PUBLIC_APP_BASE_URL` to the customer-facing HTTPS origin if the default Render URL is unsuitable. A separately started bot can use `RAILCONNECT_PARCEL_API_ORIGIN` to select the Express origin and must use the same key. With the key configured, the live bot adds **Send a Parcel** and **Track My Parcel** alongside the existing passenger menu.
+In the combined service, Express generates a temporary key at startup if none is configured and passes `WHATSAPP_PARCEL_KEY` to the bot and points it to the private loopback API. Set `PUBLIC_APP_BASE_URL` to the customer-facing HTTPS origin if the default Render URL is unsuitable. A separately started bot can use `RAILCONNECT_PARCEL_API_ORIGIN` to select the Express origin and must use the same key. With the key configured, the live bot adds **Send a Parcel** and **Track My Parcel** in the passenger menu. Type **parcel** for the two shortcuts or **menu** to leave tracking.
 
 After a customer opens the handoff and pays on the website, the bot sends the parcel ID, receipt ID and simulated total to the originating chat. Pending confirmations survive bot restarts when the SQLite file survives. The worker checks within a 23-hour window from the handoff and retries temporary failures. After that window, the customer can still use tracking on demand. Network timeouts after Meta accepts a message can cause duplicate notifications on retry.
 

@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { randomBytes } from "node:crypto";
 import type { Out } from "./bot.ts";
-import { parcelIntegration, parcelMenu } from "./parcels.ts";
+import { parcelIntegration, parcelMenu, serviceMenu } from "./parcels.ts";
 
 test("parcel handoff, automatic receipt retries, and localized owner-scoped tracking", async () => {
   const db = new Database(":memory:");
@@ -44,6 +44,18 @@ test("parcel handoff, automatic receipt retries, and localized owner-scoped trac
   };
   try {
     const parcel = parcelIntegration(options);
+    for (const lang of ["en", "hi", "kn"] as const) {
+      const menu = serviceMenu({ kind: "buttons", body: "Choose", buttons:
+        ["book", "help", "my"].map(id => ({ id, title: id })) }, lang);
+      if (menu.kind !== "list") throw Error("Expected one service list");
+      expect(menu.rows.map(row => row.id)).toEqual(["book", "parcel:send", "parcel:track", "help", "my"]);
+      expect(menu.rows.every(row => row.title.length <= 24)).toBe(true);
+    }
+    const type = (body: string) => parcel.handle(recipient, { kind: "text", body }, "en");
+    expect(await type("parcel")).toEqual([parcelMenu("en")]);
+    expect(await type("track my parcel")).toMatchObject([{ body: expect.stringContaining("PCL-") }]);
+    expect(await type("cancel")).toBeUndefined();
+    expect(await type("invalid")).toBeUndefined();
     expect(parcelMenu("en")).toMatchObject({ buttons: [{ id: "parcel:send" }, { id: "parcel:track" }] });
     expect(await parcel.handle(recipient, { kind: "tap", id: "book" }, "kn")).toBeUndefined();
     expect(await parcel.handle(recipient, { kind: "tap", id: "parcel:send" }, "kn")).toMatchObject([

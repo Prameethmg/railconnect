@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { spawn } from 'node:child_process'
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createElement } from 'react'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 import { existsSync } from 'node:fs'
@@ -110,6 +110,8 @@ if (process.env.RUN_WHATSAPP === 'true') {
   for (const key of ['WA_TOKEN', 'WA_PHONE_ID', 'WA_VERIFY_TOKEN', 'WA_APP_SECRET']) {
     if (!process.env[key]?.trim()) throw new Error('Missing ' + key)
   }
+  // The private parcel API and its child bot share a key for this process lifetime.
+  process.env.WHATSAPP_PARCEL_KEY = process.env.WHATSAPP_PARCEL_KEY?.trim() || randomBytes(32).toString('hex')
   const bot = spawn('bun', ['src/server.ts'], {
     cwd: resolve('whatsapp'), stdio: 'inherit',
     env: {

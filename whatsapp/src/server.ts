@@ -9,7 +9,8 @@ import sim from "./sim.html";
 import { ticketPng } from "./ticket.ts";
 import { send, toInput, validSignature } from "./whatsapp.ts";
 import { startWebsiteBookings } from "./websiteTickets.ts";
-import { parcelIntegration, parcelMenu } from "./parcels.ts";
+import { closeForm } from "./chatform.ts";
+import { parcelIntegration, serviceMenu } from "./parcels.ts";
 
 const { WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN, PORT = "3000" } = process.env;
 const live = Boolean(WA_TOKEN);
@@ -82,15 +83,13 @@ async function receive(body: any, base: string) {
         const lang = selectedLanguage(msg.from);
         const parcelOuts = parcels && lang ? await parcels.handle(msg.from, input, lang) : undefined;
         if (parcelOuts) {
+          closeForm(msg.from);
           await deliver(msg.from, parcelOuts);
           continue;
         }
         const outs = (useFlows ? handle : converse)(msg.from, input, linkFor(base));
         const nextLanguage = selectedLanguage(msg.from);
-        // Keep the existing three-button passenger menu intact.
-        if (parcels && nextLanguage && outs.some(out => out.kind === "buttons" &&
-            out.buttons.some(button => button.id === "book"))) outs.push(parcelMenu(nextLanguage));
-        await deliver(msg.from, outs);
+        await deliver(msg.from, parcels && nextLanguage ? outs.map(out => serviceMenu(out, nextLanguage)) : outs);
       }
 }
 
