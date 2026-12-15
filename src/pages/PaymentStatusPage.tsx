@@ -139,8 +139,9 @@ export function PaymentStatusPage() {
             </div>
             {actionError && <p className="form-error" role="alert"><AlertCircle size={15} />{actionError}</p>}
             <button type="button" className="primary-button" disabled={busy} onClick={() => handleMockOutcome('success')}>
-              {busy ? 'Processing demo result…' : 'Simulate successful payment'}
+              {busy ? 'Processing demo result…' : 'Complete demo payment'}
             </button>
+            <details className="payment-tests"><summary>Other demo outcomes</summary>
             <div className="mock-payment-controls__secondary">
               <button type="button" className="secondary-button" disabled={busy} onClick={() => handleMockOutcome('failed')}>
                 Simulate failure
@@ -151,7 +152,7 @@ export function PaymentStatusPage() {
               <button type="button" className="secondary-button" disabled={busy} onClick={() => handleMockOutcome('pending')}>
                 Keep pending
               </button>
-            </div>
+            </div></details>
           </div>
         )}
         {payment && isPending && !payment.demoActionsEnabled && (

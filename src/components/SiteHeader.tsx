@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import { currentLanguage, setLanguage, subscribeLanguage, type Language } from '../language'
 import { TrainFront } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { SafetyPanel } from './SafetyPanel'
 
 export function SiteHeader() {
   const { pathname } = useLocation()
+  const passenger = !/^\/(station\/|admin(?:\/|$)|inspector(?:\/|$))/.test(pathname)
   const language = useSyncExternalStore(subscribeLanguage, currentLanguage)
 
   return (
@@ -29,6 +30,12 @@ export function SiteHeader() {
           <SafetyPanel key={pathname} />
         </nav>
       </div>
+      {passenger && <nav className="service-nav" aria-label="Services">
+        <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/book">Tickets</NavLink>
+        <NavLink to="/parcel" end>Parcels</NavLink>
+        <NavLink to="/parcel/track">Track parcel</NavLink>
+      </nav>}
     </header>
   )
 }

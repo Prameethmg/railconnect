@@ -88,7 +88,7 @@
 
 .mobile-app-shell .home-page { width: 100%; padding: 0 0 20px; }
 .mobile-app-shell .home-entry {
-  grid-template: minmax(229px, auto) auto / minmax(0, 1fr);
+  grid-template: minmax(176px, auto) auto / minmax(0, 1fr);
   min-height: 0;
   padding: 0;
   background: none;
@@ -129,7 +129,7 @@
   pointer-events: none;
 }
 .home-hero-title > span { font-size: 10px; font-weight: 750; letter-spacing: .13em; color: #d9e6fc; }
-.home-hero-title h1 { margin: 6px 0 0; font-size: clamp(28px, 8vw, 38px); font-weight: 780; letter-spacing: -.06em; line-height: 1.03; }
+.home-hero-title h1 { margin: 6px 0 0; font-size: clamp(28px, 8vw, 38px); font-weight: 780; letter-spacing: -.03em; line-height: 1.12; }
 .mobile-app-shell .home-entry__copy {
   grid-area: 2 / 1;
   align-self: start;
@@ -325,3 +325,91 @@
 .mobile-app-shell .language-select + .header-nav { margin-inline-start: 0; }
 html:not([lang=en]) :is(.primary-button,.secondary-button,.home-action,.journey-card h2,.route-source,.eyebrow) { white-space: normal; height: auto; line-height: 1.5; letter-spacing: normal; }
 @media (max-width: 380px) { .mobile-app-shell .brand__mark { display:none; } }
+
+/* Passenger navigation and shared controls */
+.service-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  background: white;
+}
+.service-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 6px 3px;
+  border-bottom: 3px solid transparent;
+  text-align: center;
+  font: 600 14px/1.35 var(--passenger-display);
+  color: #475569;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.service-nav a[aria-current] { color: var(--navy); border-color: currentColor; background: var(--blue-pale); }
+.mobile-app-shell :is(.primary-button, .secondary-button) {
+  min-height: 46px;
+  height: auto;
+  border-radius: 10px;
+  line-height: 1.4;
+  font-size: 15px;
+  white-space: normal;
+  transition: background-color .15s, border-color .15s;
+}
+.mobile-app-shell :is(.primary-button, .secondary-button):disabled { cursor: not-allowed; }
+.mobile-app-shell .home-action { min-height: 66px; }
+.mobile-app-shell .home-action strong { font-size: 16px; }
+.mobile-app-shell .home-action small { font-size: 13px; line-height: 1.4; }
+.mobile-app-shell .home-service-note { display: block; }
+.mobile-app-shell .home-service-note p { margin: 0 0 8px; }
+.mobile-app-shell .home-service-note details a { display: flex; }
+.mobile-app-shell main :is(select,input:not([type=checkbox],[type=radio],[type=file],[type=hidden])) {
+  min-height: 46px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #aab9cc;
+  border-radius: 10px;
+  background-color: white;
+  color: var(--ink);
+  font-size: 16px;
+  padding: 9px 10px;
+}
+.mobile-app-shell main select { text-overflow: ellipsis; cursor: pointer; }
+.mobile-app-shell summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-app-shell summary::-webkit-details-marker { display: none; }
+.mobile-app-shell summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin: 0 5px 4px auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.mobile-app-shell details[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+:where(a, button, input, select, summary, textarea):focus-visible { outline: 3px solid #4175c9; outline-offset: 3px; }
+@media print { .service-nav { display: none; } }
+
+.mobile-app-shell .home-service-note details a { display: inline-flex; align-items: center; gap: 6px; }
+.mobile-app-shell .home-service-note details strong { display: block; }
+.mobile-app-shell .home-hero-title { padding-bottom: 40px; }
+.mobile-app-shell .home-assistance__numbers a { font-size: 14px; }
+.mobile-app-shell .home-assistance__report span { font-size: 15px; }
+.mobile-app-shell .home-assistance__report small { font-size: 13px; }
+.mobile-app-shell .mock-payment-controls__secondary button { font-size: 14px; }
+.mobile-app-shell .booking-method-panel { border-radius: 12px; }
+.mobile-app-shell .form-error { scroll-margin-top: 130px; }
+
+.payment-tests { width: 100%; }
+.mobile-app-shell .payment-tests .mock-payment-controls__secondary { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.mobile-app-shell .mock-payment-controls.passenger-dock { max-height: 55dvh; overflow-y: auto; }

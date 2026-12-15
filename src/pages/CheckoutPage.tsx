@@ -136,8 +136,8 @@ export function CheckoutPage() {
           <div className="fare-row"><span>Applicable surcharge</span><strong>{formatPaise(booking.surchargePaise)}</strong></div>
           <div className="fare-total"><span>Total payable</span><strong>{formatPaise(booking.totalFarePaise)}</strong></div>
           {error && <p className="form-error" role="alert"><AlertCircle size={15} />{error}</p>}
-          <p className="payment-note">No real money is collected in the labelled mock payment flow.</p>
-          <p className="unreserved-note">A digital demo ticket is issued only after backend payment confirmation.</p>
+          <p className="payment-note">No money will be collected.</p>
+          <p className="unreserved-note">Your demo ticket will appear after payment confirmation.</p>
         </aside>
       </div>
       <Link

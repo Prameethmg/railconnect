@@ -213,9 +213,9 @@ export function BookingPage() {
   return (
     <main className="site-container booking-page passenger-booking">
       <div className="page-title">
-        <span className="flow-eyebrow">UNRESERVED · SECOND CLASS</span>
+        <span className="flow-eyebrow">SECOND CLASS</span>
         <h1>{token ? 'Plan your journey' : 'Book an unreserved ticket'}</h1>
-        <p>{token ? 'Choose your stations, train category and passengers.' : 'Start with a location check or a rotating station QR.'} A seat is not reserved.</p>
+        <p>{token ? 'Choose your stations, train category and passengers.' : 'Use your location or scan a QR code at the station.'} A seat is not reserved.</p>
       </div>
       {sessionStorage.getItem('railconnect.whatsapp') && <p className="coverage-note">Your ticket will be sent to the WhatsApp chat that opened this link.</p>}
       {proximity && <section className="gps-distances" aria-label="Last location check" role="status">
@@ -230,7 +230,7 @@ export function BookingPage() {
           <div className="booking-method-panel">
             <LocateFixed className="method-icon" size={21} />
             <h2>Outside the station</h2>
-            <p>Test Delhi routes from anywhere. Near a Delhi station or track, scan the station QR.</p>
+            <p>Within 200 m of a Delhi railway station or track, you need a station QR code.</p>
             <button className="primary-button" disabled={authorizing} onClick={authorizeLocation}>
               {authorizing ? 'Checking location…' : 'Check my location'} <ArrowRight size={17} />
             </button>
@@ -242,7 +242,7 @@ export function BookingPage() {
             <StationQrScanner key={String(scanRequired)} autoOpen={scannerRequested || scanRequired} onToken={authorizeStationQr} />
           </div>
         </div>
-        <p className="coverage-note"><ShieldCheck size={17} /> GPS accuracy counts toward both limits. We check again before ticket issue. Track data © OpenStreetMap contributors.</p>
+        <p className="coverage-note"><ShieldCheck size={17} /> We check your location again before issuing the ticket. Track data © OpenStreetMap contributors.</p>
       </section>}
       {!loading && token && <div className="booking-layout">
         <div className="booking-main">

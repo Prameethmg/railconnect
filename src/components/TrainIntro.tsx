@@ -7,18 +7,11 @@ export function TrainIntro() {
   const { pathname, search } = useLocation()
   const [visible, setVisible] = useState(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-    if (pathname === '/' && search === '?intro=replay') return true
-    if ((pathname !== '/' && pathname !== '/book') || search) return false
-    try {
-      return sessionStorage.getItem('railconnect:intro-seen') !== 'yes'
-    } catch {
-      return true
-    }
+    return pathname === '/' && search === '?intro=replay'
   })
 
   useEffect(() => {
     if (!visible) return
-    try { sessionStorage.setItem('railconnect:intro-seen', 'yes') } catch { /* Storage is optional. */ }
     const dismiss = () => setVisible(false)
     const timer = window.setTimeout(dismiss, 1850)
     window.addEventListener('pointerdown', dismiss, { once: true })

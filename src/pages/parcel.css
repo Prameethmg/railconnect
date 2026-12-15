@@ -16,3 +16,29 @@
 .parcel-timeline { margin: 0; padding-left: 22px; }
 .parcel-timeline li { margin-bottom: 9px; font-size: 13px; }
 .parcel-timeline :is(time, small) { display: block; color: var(--muted); font-size: 11px; }
+
+.parcel-page .parcel-form { gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.parcel-form fieldset { gap: 14px; }
+.parcel-form fieldset + fieldset { margin-top: 8px; }
+.parcel-form legend { width: 100%; border-bottom: 1px solid var(--line); margin-bottom: 12px; color: var(--navy); font-size: 17px; }
+.parcel-form label { gap: 6px; font-size: 14px; font-weight: 550; line-height: 1.45; }
+.parcel-form .parcel-check { min-height: 44px; cursor: pointer; gap: 12px; }
+.parcel-check input { margin: 0; width: 20px; height: 20px; flex: none; accent-color: var(--navy); }
+.parcel-form fieldset:first-child .parcel-grid { grid-template-columns: 1fr; }
+.parcel-grid { align-items: start; gap: 14px; }
+.parcel-form .field-error { display: block; color: #b42318; font-weight: 600; font-size: 13px; }
+.mobile-app-shell main.parcel-page .parcel-form [aria-invalid=true] { border-color: #b42318; background-color: #fff6f5; outline: 2px solid #b42318; outline-offset: 1px; }
+.parcel-form details[open] { padding-bottom: 10px; }
+.parcel-form details .secondary-button { margin-top: 14px; width: 100%; }
+.parcel-form .parcel-breakdown { font-size: 14px; }
+.parcel-form h2, .parcel-form p { margin: 0; }
+.parcel-form .parcel-timeline li { padding-left: 5px; font-size: 15px; }
+.parcel-form .parcel-timeline :is(time, small) { font-size: 13px; }
+@media (max-width: 375px) { .parcel-grid { grid-template-columns: 1fr; } }
+
+.parcel-options:not([hidden]) { display: grid; gap: 16px; min-width: 0; }
+.parcel-options h2 { font-size: 17px; color: var(--navy); scroll-margin-top: 130px; }
+.parcel-options h2:focus { outline: none; }
+.parcel-options fieldset { border-top: 1px solid var(--line); }
+.parcel-form .parcel-options summary strong { margin-left: auto; }
+.parcel-form .parcel-options summary::after { margin-left: 0; }

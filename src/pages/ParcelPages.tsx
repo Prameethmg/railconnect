@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { currentLanguage, setLanguage } from '../language'
 import { apiRequest } from '../services/apiClient'
@@ -29,6 +29,10 @@ function request<T>(path: string, body?: object, token?: string) {
   })
 }
 
+function revealError(node: HTMLParagraphElement | null) {
+  node?.scrollIntoView({ block: 'center' })
+}
+
 function errorText(error: unknown) { return error instanceof Error ? error.message : 'Something went wrong.' }
 function Money({ amount }: { amount: number }) {
   return <strong translate="no">{formatPaise(amount)}</strong>
@@ -43,19 +47,80 @@ function Breakdown({ quote }: { quote: ParcelQuote }) {
   </dl>
 }
 
+type Errors = Record<string, string>
+const FieldErrors = createContext<Errors>({})
+const quoteFields = ['sourceId', 'destinationId', 'quantity', 'weight', 'length', 'width', 'height', 'packaging']
+
+function validate(form: HTMLFormElement, estimate: boolean) {
+  const errors: Errors = {}
+  const data = new FormData(form)
+  for (const field of form.elements) {
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) continue
+    const { name, value, validity } = field
+    if (!field.required || (estimate && !quoteFields.includes(name))) continue
+    if (validity.badInput) errors[name] = 'Enter a number.'
+    else if (validity.valueMissing || !value.trim()) errors[name] = name === 'declared' ? 'Confirm the declaration.' : 'Required'
+    else if (name === 'destinationId' && data.get('sourceId') === value) errors[name] = 'Choose a different station.'
+    else if (field.type === 'tel' && (!/^\+?[0-9][0-9 ()-]*$/.test(value.trim()) || !/^\d{8,15}$/.test(value.replace(/\D/g, '')))) errors[name] = 'Enter 8 to 15 digits.'
+    else if (name === 'parcelId' && !/^PCL-[A-F0-9]{24}$/i.test(value.trim())) errors[name] = 'Enter the full PCL- code.'
+    else if (name === 'trackingKey' && !/^[\w-]{43}$/.test(value.trim())) errors[name] = 'Copy the full private key.'
+    else if (!validity.valid) errors[name] = field.validationMessage
+  }
+  return errors
+}
+
+function useValidation() {
+  const [errors, setErrors] = useState<Errors>({})
+  const stage = useRef<boolean | null>(null)
+  function check(form: HTMLFormElement, estimate = false) {
+    stage.current = estimate
+    const issues = validate(form, estimate)
+    setErrors(issues)
+    const [name] = Object.keys(issues)
+    if (!name) return true
+    const first = form.elements.namedItem(name)
+    if (first instanceof HTMLElement) {
+      first.focus({ preventScroll: true })
+      first.scrollIntoView({ block: 'center' })
+    }
+    return false
+  }
+  function refresh(form: HTMLFormElement) {
+    if (stage.current !== null) setErrors(validate(form, stage.current))
+  }
+  return { errors, check, refresh }
+}
+
+function FieldError({ name }: { name: string }) {
+  const message = useContext(FieldErrors)[name]
+  return message ? <small className="field-error" id={'error-' + name}>{message}</small> : null
+}
+
+function fieldProps(errors: Errors, name: string) {
+  return { name, 'aria-invalid': !!errors[name], 'aria-describedby': errors[name] ? 'error-' + name : undefined }
+}
+
 function Input({ name, label, type = 'text', min, max, step, maxLength }: {
   name: string; label: string; type?: string; min?: number; max?: number; step?: number; maxLength?: number
 }) {
-  return <label><span>{label}</span><input required name={name} type={type} min={min} max={max} step={step}
-    maxLength={maxLength} defaultValue={name === 'quantity' ? '1' : undefined} /></label>
+  return <label><span>{label}</span><input required {...fieldProps(useContext(FieldErrors), name)} type={type} min={min} max={max} step={step}
+    maxLength={maxLength} defaultValue={name === 'quantity' ? '1' : undefined} /><FieldError name={name} /></label>
 }
 
 export function ParcelPage() {
+  const { errors, check, refresh } = useValidation()
   const form = useRef<HTMLFormElement>(null)
   const quoteRevision = useRef(0)
   const [stations, setStations] = useState<Station[]>([])
   const [mode, setMode] = useState<ParcelMode>('door-door')
+  const estimateTitle = useRef<HTMLHeadingElement>(null)
   const [quotes, setQuotes] = useState<ParcelQuote[]>([])
+  useEffect(() => {
+    if (quotes.length) {
+      estimateTitle.current?.focus({ preventScroll: true })
+      estimateTitle.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [quotes])
   const [created, setCreated] = useState<{ accessToken: string; parcel: ParcelView }>()
   const [handoff] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('wa'))
   const missingLink = !handoff && new URLSearchParams(window.location.search).get('from') === 'whatsapp'
@@ -86,6 +151,11 @@ export function ParcelPage() {
 
   async function compare(event: FormEvent) {
     event.preventDefault()
+    if (!form.current || !check(form.current, true)) return
+    if (quotes.length) {
+      estimateTitle.current?.focus()
+      return
+    }
     setBusy(true)
     setError('')
     const revision = quoteRevision.current
@@ -98,7 +168,7 @@ export function ParcelPage() {
   }
 
   async function book() {
-    if (!form.current?.reportValidity()) return
+    if (!quotes.length || !form.current || !check(form.current)) return
     setBusy(true)
     setError('')
     try {
@@ -124,40 +194,33 @@ export function ParcelPage() {
   return <main className="site-container flow-page parcel-page">
     <header className="page-title">
       <h1>Send a Parcel</h1>
-      <p>Prototype estimates only. These are not official Indian Railways tariffs.</p>
+      <p>Demo prices only. No parcel will be collected or sent.</p>
     </header>
     {missingLink && <p role="alert" className="form-error">WhatsApp link incomplete. Open a new parcel link from the chat.</p>}
     {handoff && sessionReady && <p role="status">WhatsApp connected. After payment, send your parcel ID in the same chat if the receipt is missing.</p>}
-    <Link to="/parcel/track" className="secondary-button">Track a parcel</Link>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {!created && <form ref={form} className="content-card parcel-form" onSubmit={compare} onChange={event => {
+    {error && <p ref={revealError} className="form-error" role="alert">{error}</p>}
+    {!created && <FieldErrors.Provider value={errors}><form noValidate ref={form} className="content-card parcel-form" onSubmit={compare} onChange={event => {
+      refresh(event.currentTarget)
       const target = event.target
       if ((target instanceof HTMLInputElement || target instanceof HTMLSelectElement) &&
-          ['sourceId', 'destinationId', 'quantity', 'weight', 'length', 'width', 'height', 'packaging'].includes(target.name)) {
+          quoteFields.includes(target.name)) {
         quoteRevision.current += 1
         setQuotes([])
       }
     }}>
+      <fieldset><legend>1. Delivery route</legend>
       <label><span>Delivery mode</span><select value={mode} onChange={event => setMode(event.target.value as ParcelMode)}>
         {Object.entries(modeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
       <div className="parcel-grid">
         {[['sourceId', 'Origin station'], ['destinationId', 'Destination station']].map(([name, label]) =>
-          <label key={name}><span>{label}</span><select name={name} required defaultValue="">
+          <label key={name}><span>{label}</span><select {...fieldProps(errors, name)} required defaultValue="">
             <option value="">Select a station</option>
             {stations.map(station => <option key={station.id} value={station.id}>{station.name} ({station.id})</option>)}
-          </select></label>)}
+          </select><FieldError name={name} /></label>)}
       </div>
-      <fieldset><legend>Sender and receiver</legend><div className="parcel-grid">
-        <Input name="senderName" label="Sender name" maxLength={100} />
-        <Input name="senderPhone" label="Sender phone" type="tel" maxLength={24} />
-        <Input name="receiverName" label="Receiver name" maxLength={100} />
-        <Input name="receiverPhone" label="Receiver phone" type="tel" maxLength={24} />
-      </div>
-      {hasPickup(mode) && <Input name="pickupAddress" label="Pickup address" maxLength={300} />}
-      {hasDelivery(mode) && <Input name="deliveryAddress" label="Delivery address" maxLength={300} />}
       </fieldset>
-      <fieldset><legend>Parcel details per item</legend>
+      <fieldset><legend>2. Parcel details per item</legend>
         <label><span>Parcel category</span><select name="category">{parcelCategories.map(category => <option key={category} value={category}>
           {{ documents: 'Documents', clothing: 'Clothing', household: 'Household goods', other: 'Other' }[category]}
         </option>)}</select></label>
@@ -168,23 +231,32 @@ export function ParcelPage() {
           <Input name="width" label="Width (cm)" type="number" min={1} max={150} />
           <Input name="height" label="Height (cm)" type="number" min={1} max={150} />
         </div>
-        <Input name="contents" label="Declare parcel contents" maxLength={240} />
-        <label className="parcel-check"><input name="declared" type="checkbox" required /><span>I confirm the contents declaration is accurate.</span></label>
         <label className="parcel-check"><input name="packaging" type="checkbox" /><span>Request packaging assistance</span></label>
       </fieldset>
       <button className="primary-button" formNoValidate disabled={busy || !sessionReady}>Compare delivery estimates</button>
-    </form>}
-    {!created && quotes.length > 0 && <section className="content-card parcel-form">
-      <h2>Compare all four modes</h2>
+      <div hidden={!quotes.length} className="parcel-options">
+      <h2 ref={estimateTitle} tabIndex={-1}>3. Choose a delivery option</h2>
       {quotes.map(quote => <details key={quote.mode} open={quote.mode === mode}>
         <summary><span>{modeLabels[quote.mode]}</span> <Money amount={quote.total} /></summary>
         <p><span>Simulated delivery duration (days)</span>: <span translate="no">{quote.days}</span></p>
         <Breakdown quote={quote} />
-        <button className="secondary-button" type="button" onClick={() => setMode(quote.mode)}>Select this mode</button>
+        <button className="secondary-button" type="button" disabled={mode === quote.mode} onClick={() => setMode(quote.mode)}>{mode === quote.mode ? "Selected" : "Select this mode"}</button>
       </details>)}
-      <p>{modeLabels[mode]}</p>
-      <button className="primary-button" type="button" disabled={busy} onClick={book}>Continue to mock payment</button>
-    </section>}
+      <p><strong>Selected delivery</strong> · {modeLabels[mode]}</p>
+      <fieldset><legend>4. Sender and receiver</legend><div className="parcel-grid">
+        <Input name="senderName" label="Sender name" maxLength={100} />
+        <Input name="senderPhone" label="Sender phone" type="tel" maxLength={24} />
+        <Input name="receiverName" label="Receiver name" maxLength={100} />
+        <Input name="receiverPhone" label="Receiver phone" type="tel" maxLength={24} />
+      </div>
+      {hasPickup(mode) && <Input name="pickupAddress" label="Pickup address" maxLength={300} />}
+      {hasDelivery(mode) && <Input name="deliveryAddress" label="Delivery address" maxLength={300} />}
+        <Input name="contents" label="Declare parcel contents" maxLength={240} />
+        <label className="parcel-check"><input {...fieldProps(errors, "declared")} type="checkbox" required /><span>I confirm the contents declaration is accurate.<FieldError name="declared" /></span></label>
+      </fieldset>
+      <button className="primary-button" type="button" disabled={busy} onClick={book}>Continue to payment</button>
+      </div>
+    </form></FieldErrors.Provider>}
     {created && <section className="content-card parcel-form">
       {created.parcel.receiptId ? <>
         <Receipt parcel={created.parcel} />
@@ -192,13 +264,15 @@ export function ParcelPage() {
         <p>Keep this key to track the parcel on another device.</p>
         <Link to={'/parcel/track?id=' + created.parcel.id} className="primary-button">Track this parcel</Link>
       </> : <>
-        <h2>Mock parcel payment</h2>
+        <h2>Demo payment</h2>
         <p>No money will be collected.</p>
         <Breakdown quote={created.parcel.quote} />
         <p role="status">{paymentLabels[created.parcel.paymentStatus]}</p>
-        <button className="primary-button" disabled={busy} onClick={() => pay('success')}>Simulate successful payment</button>
+        <button className="primary-button" disabled={busy} onClick={() => pay('success')}>Complete demo payment</button>
+        <details className="payment-tests"><summary>Other demo outcomes</summary>
         <button className="secondary-button" disabled={busy} onClick={() => pay('failed')}>Simulate failure</button>
         <button className="secondary-button" disabled={busy} onClick={() => pay('cancelled')}>Simulate cancellation</button>
+        </details>
       </>}
     </section>}
   </main>
@@ -228,6 +302,7 @@ function Receipt({ parcel }: { parcel: ParcelView }) {
 
 export function ParcelTrackPage() {
   const [params] = useSearchParams()
+  const { errors, check, refresh } = useValidation()
   const [id, setId] = useState(params.get('id') ?? '')
   const [key, setKey] = useState('')
   const [staff, setStaff] = useState('')
@@ -237,8 +312,9 @@ export function ParcelTrackPage() {
   const next = parcel?.stages[parcel.events.length]
   const storedKey = (id: string) => sessionStorage.getItem(storageKey + id) ?? ''
 
-  async function track(event: FormEvent) {
+  async function track(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!check(event.currentTarget)) return
     setBusy(true)
     setError('')
     setParcel(undefined)
@@ -261,14 +337,13 @@ export function ParcelTrackPage() {
   }
 
   return <main className="site-container flow-page parcel-page">
-    <header className="page-title"><h1>Track a parcel</h1><p>Tracking events are simulated for the prototype.</p></header>
-    <Link to="/parcel" className="secondary-button">Send a Parcel</Link>
-    {error && <p role="alert" className="form-error">{error}</p>}
-    <form onSubmit={track} className="content-card parcel-form">
-      <label><span>Parcel booking ID</span><input required maxLength={28} value={id} onChange={event => setId(event.target.value)} /></label>
-      {!storedKey(id.trim().toUpperCase()) && <label><span>Private tracking key</span><input type="password" required maxLength={43} value={key} onChange={event => setKey(event.target.value)} /></label>}
+    <header className="page-title"><h1>Track a parcel</h1><p>Enter the parcel ID from your demo receipt.</p></header>
+    {error && <p ref={revealError} role="alert" className="form-error">{error}</p>}
+    <FieldErrors.Provider value={errors}><form noValidate onChange={event => refresh(event.currentTarget)} onSubmit={track} className="content-card parcel-form">
+      <label><span>Parcel booking ID</span><input {...fieldProps(errors, "parcelId")} required maxLength={28} value={id} onChange={event => setId(event.target.value)} /><FieldError name="parcelId" /></label>
+      {!storedKey(id.trim().toUpperCase()) && <label><span>Private tracking key</span><input {...fieldProps(errors, "trackingKey")} type="password" required maxLength={43} value={key} onChange={event => setKey(event.target.value)} /><FieldError name="trackingKey" /></label>}
       <button className="primary-button" disabled={busy}>Look up parcel</button>
-    </form>
+    </form></FieldErrors.Provider>
     {parcel && <section className="content-card parcel-form">
       {parcel.receiptId ? <>
         <Receipt parcel={parcel} />
