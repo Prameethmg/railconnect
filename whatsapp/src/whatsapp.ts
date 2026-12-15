@@ -82,7 +82,7 @@ export async function send(to: string, out: Out, flowIds: Record<string, string>
     form.set("file", new Blob([await ticketPng(out.lang, out.ticket) as BlobPart], { type: "image/png" }), "ticket.png");
     mediaId = (await graph(`${phoneId}/media`, form)).id;
   }
-  await graph(`${phoneId}/messages`, { messaging_product: "whatsapp", to, ...toPayload(out, flowIds, mediaId) });
+  return await graph(`${phoneId}/messages`, { messaging_product: "whatsapp", to, ...toPayload(out, flowIds, mediaId) });
 }
 
 export function validSignature(raw: string, header: string | null, secret: string) {

@@ -58,7 +58,8 @@ export function ParcelPage() {
   const [quotes, setQuotes] = useState<ParcelQuote[]>([])
   const [created, setCreated] = useState<{ accessToken: string; parcel: ParcelView }>()
   const [handoff] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('wa'))
-  const [sessionReady, setSessionReady] = useState(!handoff)
+  const missingLink = !handoff && new URLSearchParams(window.location.search).get('from') === 'whatsapp'
+  const [sessionReady, setSessionReady] = useState(!handoff && !missingLink)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -103,7 +104,7 @@ export function ParcelPage() {
     try {
       const result = await request<{ accessToken: string; parcel: ParcelView }>('/parcels', values())
       sessionStorage.setItem(storageKey + result.parcel.id, result.accessToken)
-      if (handoff) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+      if (handoff) window.history.replaceState(window.history.state, '', window.location.pathname)
       setCreated(result)
     } catch (error) { setError(errorText(error)) }
     finally { setBusy(false) }
@@ -125,6 +126,8 @@ export function ParcelPage() {
       <h1>Send a Parcel</h1>
       <p>Prototype estimates only. These are not official Indian Railways tariffs.</p>
     </header>
+    {missingLink && <p role="alert" className="form-error">WhatsApp link incomplete. Open a new parcel link from the chat.</p>}
+    {handoff && sessionReady && <p role="status">WhatsApp connected. After payment, send your parcel ID in the same chat if the receipt is missing.</p>}
     <Link to="/parcel/track" className="secondary-button">Track a parcel</Link>
     {error && <p className="form-error" role="alert">{error}</p>}
     {!created && <form ref={form} className="content-card parcel-form" onSubmit={compare} onChange={event => {

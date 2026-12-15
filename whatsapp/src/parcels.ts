@@ -32,10 +32,10 @@ type QueueRow = { session_id: string; recipient: string; lang: Lang };
 type Deliver = (recipient: string, out: Out) => Promise<void>;
 
 export function parcelIntegration({
-  db, apiOrigin, publicOrigin, key, send, fetcher = fetch, now = Date.now,
+  db, apiOrigin, publicOrigin, key, send, fetcher = fetch, now = Date.now, sharedDatabase = false,
 }: {
   db: Database; apiOrigin: string; publicOrigin: string; key: string; send: Deliver;
-  fetcher?: typeof fetch; now?: () => number;
+  sharedDatabase?: boolean; fetcher?: typeof fetch; now?: () => number;
 }) {
   const publicURL = new URL(publicOrigin);
   const internalURL = new URL(apiOrigin);
@@ -97,17 +97,17 @@ export function parcelIntegration({
           throw new Error("Invalid parcel handoff response");
         }
         db.run("INSERT INTO parcel_confirmation_queue VALUES (?, ?, ?, ?, ?)",
-          [id, recipient, lang, now() + customerWindow, now() + retryDelay]);
-        return [{ kind: "link", url: new URL(path, publicURL).href, body: t.link, button: t.open }];
+          [id, recipient, lang, now() + customerWindow, now() + (sharedDatabase ? 0 : retryDelay)]);
+        return [{ kind: "link", url: new URL(path.replace("#", "?from=whatsapp#"), publicURL).href, body: t.link, button: t.open }];
       } catch {
         return [message(t.unavailable)];
       }
     }
     if (input.kind !== "text") return;
     const expires = waiting.get(recipient);
-    if (!expires) return;
     const value = input.body.trim();
-    if (expires <= now() || /^(hi|hello|hey|menu|back|cancel|start|language|मेनू|ಮೆನು|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i.test(value)) {
+    if (!expires && !parcelID.test(value.toUpperCase())) return;
+    if ((expires && expires <= now() && !parcelID.test(value.toUpperCase())) || /^(hi|hello|hey|menu|back|cancel|start|language|मेनू|ಮೆನು|नमस्ते|ನಮಸ್ಕಾರ)[.!]*$/i.test(value)) {
       waiting.delete(recipient);
       return;
     }
@@ -124,7 +124,11 @@ export function parcelIntegration({
       const labels = parcelStages[stage as keyof typeof parcelStages];
       const label = labels[lang === "kn" ? 2 : lang === "hi" ? 1 : 0];
       waiting.delete(recipient);
-      return [message(`${t.id}: ${id}\n${t.status}: ${label}`)];
+      const total = (data.quote as { total?: number } | undefined)?.total;
+      const receipt = typeof data.receiptId === "string" && receiptID.test(data.receiptId) &&
+        typeof total === "number" && Number.isSafeInteger(total) && total >= 0
+        ? "\n" + t.receipt + ": " + data.receiptId + "\n" + t.amount + ": ₹" + (total / 100).toFixed(2) + "\n" + t.demo : "";
+      return [message(`${t.id}: ${id}\n${t.status}: ${label}${receipt}`)];
     } catch {
       return [message(t.unavailable)];
     }
@@ -139,7 +143,9 @@ export function parcelIntegration({
       const row = db.query<QueueRow, [number, number]>(`
         UPDATE parcel_confirmation_queue SET next_poll = ?
         WHERE session_id = (
-          SELECT session_id FROM parcel_confirmation_queue WHERE next_poll <= ? ORDER BY next_poll LIMIT 1
+          SELECT q.session_id FROM parcel_confirmation_queue q
+          ${sharedDatabase ? "JOIN parcel_bookings b ON b.messaging_session_id=q.session_id AND b.messaging_recipient=q.recipient AND b.receipt_id IS NOT NULL" : ""}
+          WHERE q.next_poll <= ? ORDER BY q.next_poll LIMIT 1
         )
         RETURNING session_id, recipient, lang
       `).get(time + retryDelay, time);

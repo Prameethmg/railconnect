@@ -32,7 +32,7 @@ test("parcel handoff, automatic receipt retries, and localized owner-scoped trac
     }
     expect(url.pathname.endsWith("/track")).toBe(true);
     expect(input.parcelId).toBe(id);
-    return input.recipient === recipient ? Response.json({ id, events: [{ stage: "delivered" }] }) : new Response(null, { status: 404 });
+    return input.recipient === recipient ? Response.json({ id, receiptId, quote: { total: 29800 }, events: [{ stage: "delivered" }] }) : new Response(null, { status: 404 });
   }) as unknown as typeof fetch;
   const options = {
     db, apiOrigin: "http://127.0.0.1:43861", publicOrigin: "https://example.com", key, fetcher,
@@ -43,7 +43,8 @@ test("parcel handoff, automatic receipt retries, and localized owner-scoped trac
     },
   };
   try {
-    const parcel = parcelIntegration(options);
+    db.exec("CREATE TABLE parcel_bookings (messaging_session_id TEXT, messaging_recipient TEXT, receipt_id TEXT)");
+    const parcel = parcelIntegration({ ...options, sharedDatabase: true });
     for (const lang of ["en", "hi", "kn"] as const) {
       const menu = serviceMenu({ kind: "buttons", body: "Choose", buttons:
         ["book", "help", "my"].map(id => ({ id, title: id })) }, lang);
@@ -59,15 +60,15 @@ test("parcel handoff, automatic receipt retries, and localized owner-scoped trac
     expect(parcelMenu("en")).toMatchObject({ buttons: [{ id: "parcel:send" }, { id: "parcel:track" }] });
     expect(await parcel.handle(recipient, { kind: "tap", id: "book" }, "kn")).toBeUndefined();
     expect(await parcel.handle(recipient, { kind: "tap", id: "parcel:send" }, "kn")).toMatchObject([
-      { kind: "link", url: "https://example.com/parcel#wa=" + fragment },
+      { kind: "link", url: "https://example.com/parcel?from=whatsapp#wa=" + fragment },
     ]);
     time += 16_000;
     await parcel.pollOne();
     expect(sent).toHaveLength(0);
     paid = true;
-    time += 16_000;
+    db.run("INSERT INTO parcel_bookings VALUES (?, ?, ?)", [sessionId, recipient, receiptId]);
     // Recreate the worker to verify it resumes persisted work.
-    const restarted = parcelIntegration(options);
+    const restarted = parcelIntegration({ ...options, sharedDatabase: true });
     await expect(restarted.pollOne()).rejects.toThrow("Simulated delivery failure");
     failSend = false;
     time += 16_000;
@@ -80,6 +81,7 @@ test("parcel handoff, automatic receipt retries, and localized owner-scoped trac
     if (confirmation?.out.kind !== "text") throw new Error("Expected a text receipt");
     expect(confirmation.out.body).toContain(receiptId);
     expect(confirmation.out.body).toContain("₹298.00");
+    expect(await type(id)).toMatchObject([{ body: expect.stringContaining(receiptId) }]);
     await restarted.handle(another, { kind: "tap", id: "parcel:track" }, "en");
     expect(await restarted.handle(another, { kind: "text", body: id }, "en")).toMatchObject([{ body: expect.stringContaining("No paid parcel") }]);
     await restarted.handle(recipient, { kind: "tap", id: "parcel:track" }, "kn");

@@ -54,12 +54,15 @@ function startParcels() {
   if (!live || !key) return;
   let db: Database | undefined;
   try {
-    db = new Database(process.env.DB_FILE ?? "railconnect.sqlite");
+    db = new Database(process.env.DATABASE_PATH || process.env.DB_FILE || "railconnect.sqlite");
     return parcelIntegration({
-      db, key,
+      db, key, sharedDatabase: Boolean(process.env.DATABASE_PATH),
       apiOrigin: process.env.RAILCONNECT_PARCEL_API_ORIGIN ?? "http://127.0.0.1:4000",
       publicOrigin: process.env.PUBLIC_APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://127.0.0.1:4000",
-      send: (phone, out) => deliver(phone, [out]),
+      send: async (phone, out) => {
+        const result = await send(phone, out, flowIds);
+        if (!result?.messages?.[0]?.id) throw new Error("Missing WhatsApp receipt");
+      },
     });
   } catch {
     db?.close();
