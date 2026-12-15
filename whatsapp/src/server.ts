@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { handle, type Input, type Out, type PortalLink } from "./bot.ts";
+import { Database } from "bun:sqlite";
+import { handle, selectedLanguage, type Input, type Out, type PortalLink } from "./bot.ts";
 import { begin, converse } from "./chatform.ts";
 import { getForm } from "./forms.ts";
 import { portalApi, portalLink } from "./portal.ts";
@@ -8,6 +9,7 @@ import sim from "./sim.html";
 import { ticketPng } from "./ticket.ts";
 import { send, toInput, validSignature } from "./whatsapp.ts";
 import { startWebsiteBookings } from "./websiteTickets.ts";
+import { parcelIntegration, parcelMenu } from "./parcels.ts";
 
 const { WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN, PORT = "3000" } = process.env;
 const live = Boolean(WA_TOKEN);
@@ -46,13 +48,49 @@ async function deliver(phone: string, outs: Out[]) {
     }
 }
 
+function startParcels() {
+  const key = process.env.WHATSAPP_PARCEL_KEY?.trim();
+  if (!live || !key) return;
+  let db: Database | undefined;
+  try {
+    db = new Database(process.env.DB_FILE ?? "railconnect.sqlite");
+    return parcelIntegration({
+      db, key,
+      apiOrigin: process.env.RAILCONNECT_PARCEL_API_ORIGIN ?? "http://127.0.0.1:4000",
+      publicOrigin: process.env.PUBLIC_APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://127.0.0.1:4000",
+      send: (phone, out) => deliver(phone, [out]),
+    });
+  } catch {
+    db?.close();
+    console.error("WhatsApp parcel integration unavailable");
+  }
+}
+
+const parcels = startParcels();
+
+if (parcels) {
+  setInterval(() => parcels.pollOne().catch(() => console.error("Parcel confirmation queue unavailable")), 2000);
+}
+
 async function receive(body: any, base: string) {
   for (const entry of body.entry ?? [])
     for (const change of entry.changes ?? [])
       for (const msg of change.value?.messages ?? []) {
         if (seen.has(msg.id)) continue;
         seen.add(msg.id);
-        await deliver(msg.from, (useFlows ? handle : converse)(msg.from, toInput(msg), linkFor(base)));
+        const input = toInput(msg);
+        const lang = selectedLanguage(msg.from);
+        const parcelOuts = parcels && lang ? await parcels.handle(msg.from, input, lang) : undefined;
+        if (parcelOuts) {
+          await deliver(msg.from, parcelOuts);
+          continue;
+        }
+        const outs = (useFlows ? handle : converse)(msg.from, input, linkFor(base));
+        const nextLanguage = selectedLanguage(msg.from);
+        // Keep the existing three-button passenger menu intact.
+        if (parcels && nextLanguage && outs.some(out => out.kind === "buttons" &&
+            out.buttons.some(button => button.id === "book"))) outs.push(parcelMenu(nextLanguage));
+        await deliver(msg.from, outs);
       }
 }
 

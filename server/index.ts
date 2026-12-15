@@ -112,7 +112,10 @@ if (process.env.RUN_WHATSAPP === 'true') {
   }
   const bot = spawn('bun', ['src/server.ts'], {
     cwd: resolve('whatsapp'), stdio: 'inherit',
-    env: { ...process.env, DATABASE_PATH: databasePath, PORT: '3101' },
+    env: {
+      ...process.env, DATABASE_PATH: databasePath, PORT: '3101',
+      RAILCONNECT_PARCEL_API_ORIGIN: `http://127.0.0.1:${port}`,
+    },
   })
   bot.on('exit', () => {
     console.error('WhatsApp process stopped. Restarting the service is required.')

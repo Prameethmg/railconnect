@@ -40,6 +40,7 @@ function save(phone: string, kind: string, data: object = {}) {
 
 // ponytail: sessions live in memory, so a restart sends users back to language selection. Move to SQLite if that matters.
 const sessions = new Map<string, Session>();
+export const selectedLanguage = (phone: string) => sessions.get(phone)?.lang;
 
 const filled = (v: unknown) => typeof v === "string" && v.trim() !== "";
 const text = (body: string): Out => ({ kind: "text", body });

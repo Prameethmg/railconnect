@@ -2,7 +2,7 @@
 
 ## Run locally without touching the passenger demo
 
-Use PowerShell in the `RailConnect-Parcel` checkout on `feature/parcel`. Use Node 24. Run `npm.cmd ci` if dependencies are missing.
+Use PowerShell in the `RailConnect-Parcel` checkout. Use Node 24 and Bun. Run `npm.cmd ci` if dependencies are missing.
 
 ```powershell
 npm.cmd test
@@ -22,6 +22,12 @@ npm.cmd start
 Open `http://127.0.0.1:43861/parcel`. Choose distinct listed stations, enter per-item measurements, compare estimates, then fill contact details and the required addresses for the chosen mode. After simulated payment, use **Track this parcel**, then **Look up parcel**. Under **Staff demo controls**, enter the temporary admin key and advance stages one at a time. Other tabs or devices need the private tracking key and parcel ID. The in-memory database resets on restart.
 
 Use fictional names, numbers, addresses and contents at the presentation. A current SQLite deployment applies migration 009 additively at startup. Back up persistent databases before deployment. The existing Render configuration uses ephemeral storage under `/tmp`; a Render restart can erase records. Render will generate a separate parcel integration credential on Blueprint sync. Configure the matching secret on the trusted bot service only.
+
+## WhatsApp bot setup
+
+In the combined service, Express passes `WHATSAPP_PARCEL_KEY` to the bot and points it to the private loopback API. Set `PUBLIC_APP_BASE_URL` to the customer-facing HTTPS origin if the default Render URL is unsuitable. A separately started bot can use `RAILCONNECT_PARCEL_API_ORIGIN` to select the Express origin and must use the same key. With the key configured, the live bot adds **Send a Parcel** and **Track My Parcel** alongside the existing passenger menu.
+
+After a customer opens the handoff and pays on the website, the bot sends the parcel ID, receipt ID and simulated total to the originating chat. Pending confirmations survive bot restarts when the SQLite file survives. The worker checks within a 23-hour window from the handoff and retries temporary failures. After that window, the customer can still use tracking on demand. Network timeouts after Meta accepts a message can cause duplicate notifications on retry.
 
 ## WhatsApp API contract
 
@@ -106,5 +112,5 @@ The optional `sessionId` lookup works here too. Translate stage codes in the bot
 ## Prototype boundaries
 
 - The calculator uses a flat rail base and chargeable weight, plus optional doorstep and packaging fees. Durations, logistics allocations and progress are simulated. Station choices reuse the existing enabled station catalog.
-- The prototype does not connect to carriers, official tariffs, payment gateways or outbound parcel notifications. The teammate-owned WhatsApp bot code is unchanged.
+- The prototype does not connect to carriers, official tariffs, or real payment gateways. WhatsApp sends a simulated receipt summary and returns tracking on request.
 - Contact and address fields live in the server's SQLite file and never appear in tracking responses. A production rollout requires a defined retention policy, enhanced abuse controls and a review of storage protections before collecting real customer data.
