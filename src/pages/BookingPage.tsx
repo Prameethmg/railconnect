@@ -1,3 +1,5 @@
+import type { Proximity } from '../types/proximity'
+import { getBookingLocation } from '../services/location'
 import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, ArrowRight, CalendarDays, ChevronRight, Clock3, LocateFixed, LoaderCircle, QrCode, ShieldCheck } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -13,6 +15,11 @@ import { StationQrScanner } from '../components/StationQrScanner'
 
 function today() { return new Date().toISOString().slice(0, 10) }
 function formatRemaining(seconds: number) { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` }
+
+function distanceLabel(meters: number) {
+  if (meters < 1000) return meters + ' m'
+  return (meters / 1000).toFixed(meters < 100000 ? 2 : 0) + ' km'
+}
 
 export function BookingPage() {
   const navigate = useNavigate()
@@ -37,6 +44,8 @@ export function BookingPage() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
   const [qrDestinations, setQrDestinations] = useState<Station[]>()
   const [authorizing, setAuthorizing] = useState(false)
+  const [proximity, setProximity] = useState<Proximity>()
+  const [scanRequired, setScanRequired] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -143,34 +152,24 @@ export function BookingPage() {
   }, [token, sourceId, destinationId, adultCount, childCount, trainCategory])
 
   async function authorizeLocation() {
+    setScanRequired(false)
+    setProximity(undefined)
     setError('')
     setAuthorizing(true)
     try {
-      if (!window.isSecureContext || !navigator.geolocation) {
-        throw new Error('Open the booking link in a browser over HTTPS or on localhost.')
-      }
-      let best: GeolocationPosition | undefined
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        try {
-          const position = await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true, maximumAge: 0, timeout: 12_000,
-          }))
-          if (!best || position.coords.accuracy < best.coords.accuracy) best = position
-          if (position.coords.accuracy <= 50) break
-        } catch (error) {
-          if (!best && attempt === 2) throw error
-        }
-      }
-      if (!best || best.coords.accuracy > 75) throw new Error('Unable to obtain a fresh location accurate to 75 metres after three attempts.')
-      const { sessionToken, expiresAt } = await apiRequest<{ sessionToken: string; expiresAt: string }>('/api/location/booking-sessions', {
+      const location = await getBookingLocation()
+      const { sessionToken, expiresAt, proximity } = await apiRequest<{ sessionToken: string; expiresAt: string; proximity: Proximity }>('/api/location/booking-sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ latitude: best.coords.latitude, longitude: best.coords.longitude, accuracy: best.coords.accuracy, timestamp: best.timestamp }),
+        body: JSON.stringify(location),
       })
+      setProximity(proximity)
       if (editBookingId) setSearchParams({}, { replace: true })
       setToken(sessionToken)
       setSessionExpiresAt(expiresAt)
     } catch (cause) {
+      setProximity((cause as { proximity?: Proximity })?.proximity)
+      if ((cause as { status?: number })?.status === 403) setScanRequired(true)
       setError(cause instanceof Error ? cause.message : 'Location permission was denied or a reliable fix was unavailable.')
     } finally {
       setAuthorizing(false)
@@ -218,6 +217,11 @@ export function BookingPage() {
         <h1>{token ? 'Plan your journey' : 'Book an unreserved ticket'}</h1>
         <p>{token ? 'Choose your stations, train category and passengers.' : 'Start with a location check or a rotating station QR.'} A seat is not reserved.</p>
       </div>
+      {proximity && <section className="gps-distances" aria-label="Last location check" role="status">
+        <div><span>Nearest station</span><strong>{distanceLabel(proximity.stationMeters)}</strong><span>{proximity.stationName}</span></div>
+        <div><span>Nearest track</span><strong>{distanceLabel(proximity.trackMeters)}</strong><span>Railway line</span></div>
+        <small>GPS accuracy ±{proximity.accuracy} m · {proximity.outsideCoverage ? 'Delhi map only. Local distances unknown.' : 'Estimated straight-line distances at last check'}</small>
+      </section>}
       {loading && <div className="loading-state"><LoaderCircle size={19} className="loading-icon" /> Opening secure booking…</div>}
       {error && <div className="state-card state-card--error" role="alert"><AlertCircle size={18} /><div><strong>Booking needs attention</strong><p>{error}</p></div></div>}
       {!loading && !token && <section className="booking-entry" aria-label="Booking methods">
@@ -225,7 +229,7 @@ export function BookingPage() {
           <div className="booking-method-panel">
             <LocateFixed className="method-icon" size={21} />
             <h2>Outside the station</h2>
-            <p>Use your current location in the Delhi demo area.</p>
+            <p>Book directly in Delhi beyond 200 m from stations and 150 m from railway tracks.</p>
             <button className="primary-button" disabled={authorizing} onClick={authorizeLocation}>
               {authorizing ? 'Checking location…' : 'Check my location'} <ArrowRight size={17} />
             </button>
@@ -234,10 +238,10 @@ export function BookingPage() {
             <QrCode className="method-icon" size={21} />
             <h2>At the station</h2>
             <p>Scan the current QR on the station display.</p>
-            <StationQrScanner autoOpen={scannerRequested} onToken={authorizeStationQr} />
+            <StationQrScanner key={String(scanRequired)} autoOpen={scannerRequested || scanRequired} onToken={authorizeStationQr} />
           </div>
         </div>
-        <p className="coverage-note"><ShieldCheck size={17} /> Location booking is blocked outside the mapped Delhi area and near mapped tracks. GPS cannot determine whether you’ve boarded. Map data © OpenStreetMap contributors.</p>
+        <p className="coverage-note"><ShieldCheck size={17} /> GPS accuracy counts toward both limits. We check again before ticket issue. Track data © OpenStreetMap contributors.</p>
       </section>}
       {!loading && token && <div className="booking-layout">
         <div className="booking-main">

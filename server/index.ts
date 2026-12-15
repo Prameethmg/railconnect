@@ -190,7 +190,7 @@ app.post('/api/location/booking-sessions', async (request, response, next) => {
     response.status(201).json(await createLocationBookingSession(request.body))
   } catch (error) {
     if (error instanceof IntegrationServiceError) {
-      response.status(error.statusCode).json({ error: error.message })
+      response.status(error.statusCode).json({ error: error.message, proximity: error.proximity })
       return
     }
     next(error)
@@ -363,6 +363,7 @@ app.post('/api/payments/:paymentId/mock-action', async (request, response, next)
         request.params.paymentId,
         getBearerSessionToken(request.get('authorization')),
         request.body?.outcome,
+        request.body?.location,
       ),
     )
   } catch (error) {

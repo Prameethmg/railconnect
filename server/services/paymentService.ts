@@ -1,3 +1,4 @@
+import { checkBookingLocation, IntegrationServiceError } from './integrationService.js'
 import { randomUUID } from 'node:crypto'
 import { paymentConfig } from '../config/payments.js'
 import { database } from '../db/database.js'
@@ -27,6 +28,7 @@ interface AuthorizedBookingRow extends FareQuoteRequest {
 }
 
 interface PaymentRow extends ProviderPaymentRecord {
+  eligibility?: string
   bookingId: string
   provider: PaymentProviderName
   idempotencyKey: string
@@ -117,6 +119,7 @@ const findPaymentForSession = database.prepare<
   PaymentRow
 >(`
   SELECT
+    session.eligibility,
     payment.payment_id AS paymentId,
     payment.booking_id AS bookingId,
     payment.provider,
@@ -196,6 +199,7 @@ function paymentResponse(payment: PaymentRow): PaymentStatusResponse {
     updatedAt: payment.updatedAt,
     demoActionsEnabled: payment.provider === 'mock' && paymentConfig.demoActionsEnabled,
     ticketId: payment.ticketId,
+    requiresLocation: payment.eligibility === 'location',
   }
 }
 
@@ -437,12 +441,21 @@ export async function simulateMockPaymentAction(
   paymentId: string,
   sessionToken: unknown,
   outcome: MockPaymentOutcome,
+  location?: unknown,
 ): Promise<PaymentStatusResponse> {
   if (!paymentConfig.demoActionsEnabled || paymentConfig.provider !== 'mock') {
     throw new PaymentServiceError('Mock payment actions are disabled.', 404)
   }
 
   const payment = getAuthorizedPayment(paymentId, sessionToken)
+  if (outcome === 'success' && payment.status !== 'succeeded' && payment.eligibility === 'location') {
+    try {
+      await checkBookingLocation(location)
+    } catch (error) {
+      if (error instanceof IntegrationServiceError) throw new PaymentServiceError(error.message, error.statusCode)
+      throw error
+    }
+  }
   if (payment.status === 'succeeded' && outcome !== 'success') {
     throw new PaymentServiceError('A successful payment cannot be changed.', 409)
   }
@@ -482,7 +495,7 @@ export async function simulateMockPaymentAction(
   applyVerifiedResult(verifiedResult)
   const updatedPayment = findPaymentById.get(paymentId)
   if (!updatedPayment) throw new Error('Payment result was applied but could not be retrieved.')
-  return paymentResponse(updatedPayment)
+  return paymentResponse({ ...updatedPayment, eligibility: payment.eligibility })
 }
 
 export async function getPaymentStatus(

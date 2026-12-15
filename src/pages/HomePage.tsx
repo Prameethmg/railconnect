@@ -15,7 +15,7 @@ export function HomePage() {
           <div className="home-entry__actions">
             <Link className="primary-button home-action" to="/book">
               <LocateFixed size={20} aria-hidden="true" />
-              <span><strong>Use my location</strong><small>Delhi demo area only</small></span>
+              <span><strong>Use my location</strong><small>Away from Delhi stations and tracks</small></span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link className="secondary-button home-action" to="/book?method=station">
@@ -47,7 +47,7 @@ export function HomePage() {
       </section>
       <aside className="home-service-note" id="service-note">
         <p><strong>For demonstration only.</strong> Fares are fictional, payments are simulated, and demo tickets are invalid for travel.</p>
-        <Link to="/station/SBC">View Bengaluru sample station display <ArrowDownRight size={15} /></Link>
+        <Link to="/station/NDLS">View New Delhi sample station display <ArrowDownRight size={15} /></Link>
         <a className="home-replay" href="/?intro=replay"><RotateCcw size={15} aria-hidden="true" /> Replay train intro</a>
       </aside>
     </main>

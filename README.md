@@ -19,26 +19,24 @@ Vite and Express listen on loopback. For Windows setup, location zones, staff ac
 
 The home page (`/`) is a short demonstration entry point. The `/book` page offers browser location eligibility or a station QR. Station query parameters can prefill route choices but grant no booking authorization.
 
-## Offline railway geometry
+## Delhi station proximity
 
-Location eligibility uses only a local, compact spatial index at booking time: it makes no public map request. The index is intentionally fail-closed: a location is eligible only when it is inside a declared, complete coverage area with enough source-data padding for the track-exclusion radius and reported GPS accuracy. Missing, malformed, incomplete, or outside coverage returns no booking session; it is never interpreted as an empty world map.
+Use HTTPS or localhost and allow precise GPS. The server checks both the start of a direct booking and the final mock payment. It requires fixes no older than 30 seconds with accuracy of 100 m or better. A fix must clear both the 200 m radius around 46 Delhi railway station points from [DataMeet](https://github.com/datameet/railways/blob/master/stations.json) and the 150 m buffer along mapped railway tracks. Reported uncertainty is added to each limit. Direct booking outside the map or with unavailable data is blocked. A valid rotating station QR remains a separate booking method.
 
-The supplied updater builds supported coverage for the Nagpur demo area and IIT Delhi demo area from the current authorized [Geofabrik Central Zone](https://download.geofabrik.de/asia/india/central-zone/) and [Northern Zone](https://download.geofabrik.de/asia/india/northern-zone/) extracts:
+The bundled offline track index is derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0 via Overpass. It covers the Delhi bounding box and a surrounding margin, not the exact administrative boundary. The query selects railway=rail and filters Metro tags. Run npm run rail:update and restart to refresh. Passenger coordinates are never sent to Overpass. RAIL_GEOMETRY_MODE=local uses station and track checks together. Legacy stations mode also checks tracks.
 
-```powershell
-npm.cmd run rail:update
-```
+Map data and GPS can be inaccurate. This prototype cannot prove boarding, prevent spoofed coordinates or detect a shared valid QR. Routes, fares and schedules are fictional.
 
-It downloads about 552 MB of raw OSM PBF data, keeps those inputs under `server/data/osm-source/`, then writes the small runtime index to `server/data/railway-geometry.json`. The index records source hashes and the required ODbL attribution: **© OpenStreetMap contributors**. Do not claim coverage outside the two explicitly listed regions without adding a padded region, regenerating the index, and checking it. `rail:update` is resumable; it does not call any map service while a passenger books.
+Example routes
 
 ```text
-http://127.0.0.1:5173/book?from=SBC&to=MYS
-http://127.0.0.1:5173/book?from=SBC&to=MYA
-http://127.0.0.1:5173/book?from=MYS&to=SBC
-http://127.0.0.1:5173/book?from=SBC&to=MAD
+http://127.0.0.1:5173/book?from=NDLS&to=NZM
+http://127.0.0.1:5173/book?from=NDLS&to=DLI
+http://127.0.0.1:5173/book?from=NZM&to=NDLS
+http://127.0.0.1:5173/book?from=NDLS&to=DEC
 ```
 
-Station monitors use `/station/:stationCode`, for example `http://127.0.0.1:4000/station/SBC`. Each authenticated display shows one station QR and refreshes it at expiry.
+Station monitors use `/station/:stationCode`, for example `http://127.0.0.1:4000/station/NDLS`. Each authenticated display shows one station QR and refreshes it at expiry.
 
 Available passenger pages: `/`, `/book`, `/checkout`, `/payment-status`, `/ticket/:id`, and `/station/:stationCode`. Route QR links open `/book?token=...`; the session token is validated before the journey is populated.
 
@@ -49,7 +47,7 @@ Available passenger pages: `/`, `/book`, `/checkout`, `/payment-status`, `/ticke
 - Numbered SQL migrations in `server/db/migrations/` are recorded in `schema_migrations`, applied transactionally, and skipped after successful application.
 - `server/db/seedDemo.ts` idempotently seeds demonstration stations, eligible trains, ordered train stops, route fares, and schedules on backend startup. Re-run it with `npm run db:seed-demo`.
 - The schema includes users, channel identities, stations, trains, stops, routes, fare rules, QR tokens, booking sessions, bookings, payments, tickets, a notification outbox, and webhook event records.
-- Supported sample stations include KSR Bengaluru (SBC), Kengeri (KGI), Maddur (MAD), Mandya (MYA), and Mysuru Junction (MYS).
+- Delhi examples include New Delhi (NDLS), Old Delhi (DLI), Hazrat Nizamuddin (NZM) and Anand Vihar Terminal (ANVT).
 - Add new schema changes as a new numbered migration; do not edit an already-applied migration. SQL values use prepared statements.
 - Store the database on persistent local disk for deployment. Do not put it on an ephemeral serverless filesystem or expose it through static web hosting. See [INTEGRATION.md](./INTEGRATION.md) for deployment and API details.
 - Local `.db`, WAL, SHM, and journal files are excluded by `.gitignore`.
@@ -73,8 +71,8 @@ All monetary fields are stored as integer paise. The browser never supplies the 
 - `GET /api/stations/:code/qr-tokens` returns current token metadata with the station key.
 - `POST /api/station-qr/validate` returns the source, eligible destinations, and expiry. Tokens remain reusable by multiple passengers until expiry.
 - `POST /api/station-qr/booking-sessions` validates a scanned QR and issues an opaque session locked to the source.
-- `POST /api/location/booking-sessions` checks a fresh, sufficiently accurate location against installed, local OSM railway geometry (or the legacy test-only zones mode) and issues an opaque session only on success.
-- `GET /api/trains?from=SBC&to=MYS` returns eligible trains in the requested direction with route-specific departure/arrival times, durations, and fares.
+- `POST /api/location/booking-sessions` checks a fresh, sufficiently accurate location against the Delhi station radius and issues an opaque session only on success.
+- `GET /api/trains?from=NDLS&to=NZM` returns eligible trains in the requested direction with route-specific departure/arrival times, durations, and fares.
 - `POST /api/fares/calculate` validates the route and optional `trainCategory` (`Passenger/MEMU`, `Mail/Express`, `Superfast`) and calculates the authoritative fare from SQLite. New UI bookings always send a category; older requests without a category retain the original default-fare behaviour.
 - `POST /api/bookings` requires a valid eligibility session, recalculates the fare, and associates a pending booking with that session.
 - `PATCH /api/bookings/:bookingId` updates an unpaid booking only for its owning session, on the same route, and before any payment order exists.

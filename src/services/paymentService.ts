@@ -42,6 +42,7 @@ export function simulateMockPayment(
   paymentId: string,
   bookingId: string,
   outcome: MockPaymentOutcome,
+  location?: { latitude: number; longitude: number; accuracy: number; timestamp: number },
 ): Promise<PaymentStatusResponse> {
   return apiRequest<PaymentStatusResponse>(
     `/api/payments/${encodeURIComponent(paymentId)}/mock-action`,
@@ -51,7 +52,7 @@ export function simulateMockPayment(
         'Content-Type': 'application/json',
         ...sessionAuthorization(bookingId),
       },
-      body: JSON.stringify({ outcome }),
+      body: JSON.stringify({ outcome, location }),
     },
   )
 }

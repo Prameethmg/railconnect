@@ -1,3 +1,5 @@
+import type { Proximity } from '../../src/types/proximity.js'
+import { delhiStations } from '../config/delhiStations.js'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { paymentConfig } from '../config/payments.js'
 import { stationQrConfig } from '../config/stationQr.js'
@@ -6,7 +8,7 @@ import { StationQrServiceError, validateStationQrToken } from './stationQrServic
 import { createBookingSessionCredential } from './sessionTokenService.js'
 import { listStations, listSupportedDestinationRoutes } from '../repositories/railwayRepository.js'
 import type { Station } from '../../src/types/booking.js'
-import { verifyRailwayProximity } from './railGeometryService.js'
+import { RailwayGeometryError, measureRailwayProximity } from './railGeometryService.js'
 
 const SESSION_TOKEN_LIFETIME_MS = paymentConfig.bookingSessionTtlSeconds * 1000
 const NOTIFICATION_LEASE_SECONDS = 60
@@ -54,6 +56,7 @@ export class IntegrationServiceError extends Error {
   constructor(
     message: string,
     readonly statusCode: number,
+    readonly proximity?: Proximity,
   ) {
     super(message)
     this.name = 'IntegrationServiceError'
@@ -295,6 +298,7 @@ function createGuestSession(source: Station, destination: Station, eligibility: 
 }
 
 interface Point { latitude: number; longitude: number }
+
 interface Zone extends Point { radiusMeters: number }
 
 function isPoint(value: unknown): value is Point {
@@ -333,28 +337,47 @@ function createDemoZoneLocationBookingSession(value: Point, accuracy: number) {
   }
 }
 
-export async function createLocationBookingSession(value: unknown) {
+export async function checkBookingLocation(value: unknown) {
   if (!isPoint(value)) throw new IntegrationServiceError('A valid browser location is required.', 400)
   const { accuracy, timestamp } = value as Point & { accuracy: number; timestamp: number }
   const age = Date.now() - timestamp
-  if (!Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 75 ||
+  if (!Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 100 ||
       !Number.isFinite(timestamp) || age > 30_000 || age < -5_000) {
-    throw new IntegrationServiceError('Get a fresh location fix accurate to 75 metres or better.', 400)
+    throw new IntegrationServiceError('Get a fresh location fix accurate to 100 metres or better.', 400)
   }
-  if ((process.env.RAIL_GEOMETRY_MODE ?? 'local') === 'zones') {
-    createDemoZoneLocationBookingSession(value, accuracy)
-  } else {
-    try {
-      await verifyRailwayProximity(value, accuracy)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Railway map coverage is unavailable.'
-      const statusCode = message.includes('too close') ? 403 : 503
-      throw new IntegrationServiceError(message, statusCode)
-    }
+  const nearest = delhiStations.map(station => ({
+    station, meters: distanceMeters(value, station),
+  })).reduce((a, b) => a.meters < b.meters ? a : b)
+  if (process.env.RAIL_GEOMETRY_MODE === 'zones') createDemoZoneLocationBookingSession(value, accuracy)
+  let track
+  try {
+    track = measureRailwayProximity(value, accuracy)
+  } catch (error) {
+    if (!(error instanceof RailwayGeometryError)) throw error
+    throw new IntegrationServiceError(error.message, 503)
   }
+  const proximity: Proximity = {
+    stationName: nearest.station.name, stationMeters: Math.round(nearest.meters),
+    trackMeters: Math.round(track.distanceMeters), accuracy: Math.ceil(accuracy),
+    outsideCoverage: track.outsideCoverage,
+  }
+  if (track.outsideCoverage) {
+    throw new IntegrationServiceError('Outside Delhi map coverage. Direct booking is unavailable. Scan a valid station QR to book.', 422, proximity)
+  }
+  if (nearest.meters <= 200 + accuracy) {
+    throw new IntegrationServiceError(`You may be within 200 m of ${nearest.station.name}. Scan the station QR to book.`, 403, proximity)
+  }
+  if (track.nearTrack) {
+    throw new IntegrationServiceError('Your GPS position is on or near a railway track. Scan a valid station QR at the station.', 403, proximity)
+  }
+  return proximity
+}
+
+export async function createLocationBookingSession(value: unknown) {
+  const proximity = await checkBookingLocation(value)
   for (const source of listStations()) {
     const destination = listSupportedDestinationRoutes(source.id)[0]?.destination
-    if (destination) return createGuestSession(source, destination, 'location')
+    if (destination) return { ...createGuestSession(source, destination, 'location'), proximity }
   }
   throw new IntegrationServiceError('No demonstration routes are available.', 503)
 }

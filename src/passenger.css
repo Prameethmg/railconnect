@@ -320,3 +320,9 @@ body { min-width: 0; }
 @media print {
   .ticket-page__another { display: none; }
 }
+
+.gps-distances { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border: 1px solid #cddfee; border-radius: 12px; background: #f4f9ff; color: #163556; margin-bottom: 16px; }
+.gps-distances div { display: grid; gap: 4px; align-content: start; font-size: 13px; }
+.gps-distances div + div { border-left: 1px solid #cddfee; padding-left: 14px; }
+.gps-distances strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.gps-distances small { grid-column: 1 / -1; font-size: 12px; color: #465d74; }

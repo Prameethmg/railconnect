@@ -16,6 +16,7 @@ export interface PaymentOrderResponse {
 }
 
 export interface PaymentStatusResponse extends PaymentOrderResponse {
+  requiresLocation: boolean
   ticketId: string | null
 }
 

@@ -8,16 +8,18 @@ export async function apiRequest<T>(
   const responseText = await response.text()
 
   if (!response.ok) {
+    let proximity: unknown
     let message = `Request failed (${response.status}).`
     if (responseText) {
       try {
-        const payload = JSON.parse(responseText) as { error?: unknown }
+        const payload = JSON.parse(responseText) as { error?: unknown; proximity?: unknown }
+        proximity = payload.proximity
         if (typeof payload.error === 'string') message = payload.error
       } catch {
         message = `Request failed (${response.status}): ${responseText.slice(0, 180)}`
       }
     }
-    throw new Error(message)
+    throw Object.assign(new Error(message), { status: response.status, proximity })
   }
 
   try {

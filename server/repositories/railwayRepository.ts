@@ -1,3 +1,4 @@
+import { delhiCodes } from '../config/delhiStations.js'
 import { database } from '../db/database.js'
 import type {
   Route,
@@ -140,14 +141,15 @@ function mapTrainRow(train: TrainRow): TrainService {
 }
 
 export function listStations(): Station[] {
-  return listStationsStatement.all()
+  return listStationsStatement.all().filter(station => delhiCodes.has(station.id))
 }
 
 export function findStation(code: string): Station | undefined {
-  return findStationStatement.get(code.toUpperCase())
+  return delhiCodes.has(code.toUpperCase()) ? findStationStatement.get(code.toUpperCase()) : undefined
 }
 
 export function listEligibleTrains(sourceId: string, destinationId: string): TrainService[] {
+  if (!delhiCodes.has(sourceId) || !delhiCodes.has(destinationId)) return []
   return listEligibleTrainsStatement.all(sourceId, destinationId).map(mapTrainRow)
 }
 
@@ -156,6 +158,7 @@ export function listTrainStops(trainId: string): TrainStop[] {
 }
 
 export function listSupportedDestinationRoutes(sourceId: string): SupportedDestinationRoute[] {
+  if (!delhiCodes.has(sourceId)) return []
   return listSupportedDestinationRoutesStatement.all(sourceId).map((row) => ({
     routeId: row.routeId,
     destination: {

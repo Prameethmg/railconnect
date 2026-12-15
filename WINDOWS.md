@@ -35,17 +35,14 @@ BOOKING_ZONES_JSON='{"allowed":[{"latitude":13,"longitude":77,"radiusMeters":200
 
 Run `npm start`. Open [the booking page](http://127.0.0.1:4000/book).
 
-1. **Station QR.** Open [the SBC display](http://127.0.0.1:4000/station/SBC),
+1. **Station QR.** Open [the NDLS display](http://127.0.0.1:4000/station/NDLS),
    enter the station key, and scan the single QR. For a same-PC check, decode
    the QR using a local scanner and open its URL on that PC. Confirm the
-   source is fixed to SBC, select a destination and category, and complete
+   source is fixed to NDLS, select a destination and category, and complete
    simulated UPI. The display refreshes after 120 seconds.
 2. **Outside station.** Open `/book`, select **Outside the station**, and grant
    location access. For a controlled local demo, open Edge DevTools → More tools
-   → Sensors, choose a custom location at latitude 13.009 and longitude 77
-   while using the example zones, then request location. Try latitude 13 to
-   verify that the restricted circle blocks authorization. Complete mock UPI
-   with the eligible location. Browser coordinates can be spoofed and live QR
+   → Sensors. Use 28.642314, 77.220004 for New Delhi station and 28.6129, 77.2295 for a direct booking. Set RAIL_GEOMETRY_MODE=local in .env and restart before testing. Browser coordinates can be spoofed and live QR
    links can be shared. Neither method verifies boarding or physical presence.
 3. **Staff.** Open [Inspector](http://127.0.0.1:4000/inspector) and enter the
    inspector key and issued ticket’s QR value. Open

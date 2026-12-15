@@ -30,7 +30,7 @@ interface LocalRailGeometry {
 }
 
 export class RailwayGeometryError extends Error {
-  constructor(message: string, readonly reason: 'near-track' | 'unavailable') {
+  constructor(message: string, readonly reason: 'unavailable') {
     super(message)
   }
 }
@@ -123,9 +123,7 @@ function pointIsInside(bounds: Bounds, point: GeoPoint, paddingMeters: number) {
 
 function coveredAreaFor(point: GeoPoint, coverage: CoverageArea[], requiredPaddingMeters: number) {
   const matching = coverage.find((area) => pointIsInside(area.bounds, point, requiredPaddingMeters))
-  if (!matching) {
-    unavailable('This location is outside the installed railway-geometry coverage. No booking was created; use the station QR or install coverage for this area.')
-  }
+  if (!matching) return undefined
   if (!matching.complete || matching.paddingMeters < requiredPaddingMeters) {
     unavailable('Installed railway geometry is incomplete at this location. No booking was created; use the station QR or refresh the approved coverage extract.')
   }
@@ -147,41 +145,19 @@ function pointToSegmentMeters(point: GeoPoint, segment: CompactRailSegment) {
   return Math.hypot(startX + ratio * deltaX, startY + ratio * deltaY)
 }
 
-function nearbySegments(point: GeoPoint, geometry: LocalRailGeometry, searchRadiusMeters: number) {
-  const latitudeCells = Math.ceil(searchRadiusMeters / (METRES_PER_DEGREE_LATITUDE * geometry.cellSizeDegrees)) + 1
-  const longitudeCells = Math.ceil(searchRadiusMeters /
-    (METRES_PER_DEGREE_LATITUDE * Math.max(0.1, Math.cos(point.latitude * Math.PI / 180)) * geometry.cellSizeDegrees)) + 1
-  const baseLatitude = Math.floor(point.latitude / geometry.cellSizeDegrees)
-  const baseLongitude = Math.floor(point.longitude / geometry.cellSizeDegrees)
-  const segments = new Map<string, CompactRailSegment>()
-  for (let latitude = baseLatitude - latitudeCells; latitude <= baseLatitude + latitudeCells; latitude += 1) {
-    for (let longitude = baseLongitude - longitudeCells; longitude <= baseLongitude + longitudeCells; longitude += 1) {
-      for (const segment of geometry.cells[`${latitude}:${longitude}`] ?? []) {
-        segments.set(segment.join(','), segment)
-      }
-    }
-  }
-  return [...segments.values()]
-}
-
-/**
- * Verifies only against installed OSM-derived geometry. It never calls a map
- * service at booking time. A point without complete, padded local coverage fails closed.
- */
-export async function verifyRailwayProximity(point: GeoPoint, accuracyMeters: number) {
+export function measureRailwayProximity(point: GeoPoint, accuracyMeters: number) {
   const geometry = loadGeometry()
   const exclusionMeters = numberSetting('RAILWAY_TRACK_EXCLUSION_METERS', 150, 20, 2_000)
   const requiredPaddingMeters = exclusionMeters + accuracyMeters
-  coveredAreaFor(point, geometry.coverage, requiredPaddingMeters)
-  const distanceMeters = nearbySegments(point, geometry, requiredPaddingMeters)
-    .reduce((nearest, segment) => Math.min(nearest, pointToSegmentMeters(point, segment)), Number.POSITIVE_INFINITY)
-  if (distanceMeters <= requiredPaddingMeters) {
-    throw new RailwayGeometryError(
-      'This location is too close to mapped railway track geometry for outside-station booking. Please use the station QR if eligible.',
-      'near-track',
-    )
+  const covered = coveredAreaFor(point, geometry.coverage, requiredPaddingMeters)
+  let distanceMeters = Infinity
+  for (const segments of Object.values(geometry.cells)) {
+    for (const segment of segments) {
+      distanceMeters = Math.min(distanceMeters, pointToSegmentMeters(point, segment))
+    }
   }
-  return { nearestTrackDistanceMeters: Number.isFinite(distanceMeters) ? Math.round(distanceMeters) : null }
+  if (!Number.isFinite(distanceMeters)) unavailable('Track distances are unavailable.')
+  return { distanceMeters, nearTrack: distanceMeters <= requiredPaddingMeters, outsideCoverage: !covered }
 }
 
 export function clearRailwayGeometryCacheForTests() {

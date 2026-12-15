@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, ImageUp, X } from 'lucide-react'
 
-type DetectorResult = { rawValue?: string }
-type Detector = { detect(source: ImageBitmapSource): Promise<DetectorResult[]> }
-type DetectorConstructor = new (options?: { formats?: string[] }) => Detector
-
-function getDetector() {
-  return (window as Window & { BarcodeDetector?: DetectorConstructor }).BarcodeDetector
-}
-
 function extractStationToken(value: string) {
+  const raw = value.trim()
+  const valid = /^[A-Za-z0-9_-]{43}$/
+  if (valid.test(raw)) return raw
   try {
-    const url = new URL(value, window.location.origin)
-    return url.searchParams.get('token')
+    const token = new URL(raw, window.location.origin).searchParams.get('token')
+    return token && valid.test(token) ? token : null
   } catch {
-    return /^[A-Za-z0-9_-]{20,}$/.test(value) ? value : null
+    return null
   }
 }
 
@@ -54,8 +49,7 @@ export function StationQrScanner({ onToken, autoOpen = false }: { onToken: (toke
     let stopped = false
     let scanning = false
     let timer: number | undefined
-    const DetectorClass = getDetector()
-    const detector = DetectorClass ? new DetectorClass({ formats: ['qr_code'] }) : undefined
+    // Use the same decoder for live frames and uploads on all browsers.
     async function start() {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is not available in this browser.')
@@ -66,12 +60,14 @@ export function StationQrScanner({ onToken, autoOpen = false }: { onToken: (toke
         if (!video) return
         video.srcObject = stream
         await video.play()
+        if (stopped) return
         const scan = async () => {
           if (stopped || scanning || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
           scanning = true
           try {
-            const result = detector ? (await detector.detect(video))[0]?.rawValue : await decodeQrImage(video)
+            const result = await decodeQrImage(video)
             const token = result && extractStationToken(result)
+            if (result && !token && !stopped) setMessage('This is not a station QR. Scan the code on the station display.')
             if (token && !stopped) {
               stopped = true
               close()
@@ -99,14 +95,11 @@ export function StationQrScanner({ onToken, autoOpen = false }: { onToken: (toke
 
   async function chooseImage(file: File | undefined) {
     if (!file) return
-    const DetectorClass = getDetector()
     try {
       const image = await createImageBitmap(file)
       let rawValue: string | undefined
       try {
-        rawValue = DetectorClass
-          ? (await new DetectorClass({ formats: ['qr_code'] }).detect(image))[0]?.rawValue
-          : await decodeQrImage(image)
+        rawValue = await decodeQrImage(image)
       } finally {
         image.close()
       }

@@ -1,3 +1,4 @@
+import { getBookingLocation } from '../services/location'
 import { useEffect, useState } from 'react'
 import { AlertCircle, Check, LoaderCircle, RefreshCw, ShieldAlert } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -62,7 +63,8 @@ export function PaymentStatusPage() {
     setBusy(true)
     setActionError('')
     try {
-      const result = await simulateMockPayment(payment.paymentId, bookingId, outcome)
+      const location = outcome === 'success' && payment.requiresLocation ? await getBookingLocation() : undefined
+      const result = await simulateMockPayment(payment.paymentId, bookingId, outcome, location)
       setPayment(result)
       if (result.ticketId) saveTicketSessionToken(result.ticketId, bookingId)
     } catch (cause) {
@@ -133,6 +135,7 @@ export function PaymentStatusPage() {
             <div>
               <h2>Demo controls</h2>
               <p>Simulated UPI payment. No money is collected.</p>
+              {payment.requiresLocation && <p>We’ll check your location again before issuing the ticket.</p>}
             </div>
             {actionError && <p className="form-error" role="alert"><AlertCircle size={15} />{actionError}</p>}
             <button type="button" className="primary-button" disabled={busy} onClick={() => handleMockOutcome('success')}>
