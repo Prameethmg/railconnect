@@ -40,6 +40,7 @@ import {
   createLocationBookingSession,
 } from './services/integrationService.js'
 import { requireArattaiIntegration } from './services/integrationAuth.js'
+import { parcelRoutes } from './parcelRoutes.js'
 import {
   StationQrServiceError,
   generateStationQrTokens,
@@ -132,6 +133,7 @@ if (process.env.RUN_WHATSAPP === 'true') {
   })
 }
 app.use(express.json({ limit: '16kb' }))
+app.use('/api', parcelRoutes(requireStaff))
 
 app.get('/api/health', (_request, response) => {
   response.json({

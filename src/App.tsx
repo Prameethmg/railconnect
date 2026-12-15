@@ -12,6 +12,8 @@ const StationDisplayPage = lazy(() => import('./pages/StationDisplayPage').then(
 const TicketPage = lazy(() => import('./pages/TicketPage').then(({ TicketPage }) => ({ default: TicketPage })))
 const InspectorPage = lazy(() => import('./pages/InspectorPage').then(({ InspectorPage }) => ({ default: InspectorPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
+const ParcelPage = lazy(() => import('./pages/ParcelPages').then(module => ({ default: module.ParcelPage })))
+const ParcelTrackPage = lazy(() => import('./pages/ParcelPages').then(module => ({ default: module.ParcelTrackPage })))
 
 function PassengerPageScroll() {
   const { pathname } = useLocation()
@@ -40,6 +42,8 @@ function App() {
           <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/book" element={<BookingPage />} />
+          <Route path="/parcel" element={<ParcelPage />} />
+          <Route path="/parcel/track" element={<ParcelTrackPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/payment-status" element={<PaymentStatusPage />} />
           <Route path="/ticket/:id" element={<TicketPage />} />

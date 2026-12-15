@@ -46,6 +46,7 @@ export function HomePage() {
         </div>
       </section>
       <aside className="home-service-note" id="service-note">
+        <Link to="/parcel">Send a Parcel <ArrowDownRight size={15} aria-hidden="true" /></Link>
         <p><strong>For demonstration only.</strong> Fares are fictional, payments are simulated, and demo tickets are invalid for travel.</p>
         <Link to="/station/NDLS">View New Delhi sample station display <ArrowDownRight size={15} /></Link>
         <a className="home-replay" href="/?intro=replay"><RotateCcw size={15} aria-hidden="true" /> Replay train intro</a>

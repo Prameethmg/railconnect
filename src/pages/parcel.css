@@ -1,0 +1,18 @@
+.parcel-page > .secondary-button { width: fit-content; }
+.parcel-page .parcel-form { display: grid; gap: 13px; margin-top: 14px; }
+.parcel-form fieldset { display: grid; gap: 10px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.parcel-form legend { padding: 0 0 9px; font-weight: 700; }
+.parcel-form label { display: grid; min-width: 0; gap: 4px; font-size: 13px; }
+.parcel-form :is(input:not([type=checkbox]), select) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit;
+}
+.parcel-form .parcel-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.parcel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.parcel-form details { min-width: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.parcel-form summary { min-height: 40px; cursor: pointer; font-size: 13px; }
+.parcel-breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 8px; margin: 0; font-size: 13px; }
+.parcel-breakdown dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.parcel-timeline { margin: 0; padding-left: 22px; }
+.parcel-timeline li { margin-bottom: 9px; font-size: 13px; }
+.parcel-timeline :is(time, small) { display: block; color: var(--muted); font-size: 11px; }

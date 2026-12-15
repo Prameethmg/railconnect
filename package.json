@@ -11,7 +11,7 @@
     "db:seed-demo": "tsx server/db/seedDemo.ts",
     "rail:prepare": "tsx scripts/prepareRailGeometry.ts",
     "rail:update": "powershell -ExecutionPolicy Bypass -File scripts/update-railway-geometry.ps1",
-    "test": "node --import tsx --test tests/railconnect.test.ts",
+    "test": "node --import tsx --test tests/railconnect.test.ts tests/parcel.test.ts",
     "build": "tsc -b && tsc --project tsconfig.server.json && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

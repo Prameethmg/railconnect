@@ -1,13 +1,18 @@
 import hi from './hi.json'
 import kn from './kn.json'
+import { parcelHi, parcelKn } from './parcelTranslations'
 
 export type Language = 'en' | 'hi' | 'kn'
-const dictionaries: Record<string, Record<string, string>> = { hi, kn }
+const dictionaries: Record<string, Record<string, string>> = { hi: { ...hi, ...parcelHi }, kn: { ...kn, ...parcelKn } }
 const key = 'railconnect.language'
 const attributes = ['aria-label', 'placeholder', 'alt', 'title']
 const originals = new WeakMap<Node, Map<string, { source: string; result: string }>>()
 let language: Language = 'en'
 export function currentLanguage(): Language { return language }
+export function subscribeLanguage(listener: () => void) {
+  window.addEventListener('railconnect-language', listener)
+  return () => window.removeEventListener('railconnect-language', listener)
+}
 
 const phrases = Object.keys(hi).filter(k => k.length >= 3 || k === 'm' || k === 'km' || k === 'TO')
   .sort((a,b) => b.length - a.length)
@@ -55,6 +60,7 @@ export function setLanguage(next: Language) {
   document.documentElement.lang = next
   document.title = translate('RailConnect — Unreserved train tickets')
   localize(document.body)
+  window.dispatchEvent(new Event('railconnect-language'))
 }
 
 export function initializeLanguage() {

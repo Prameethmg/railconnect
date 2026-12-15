@@ -42,3 +42,5 @@ services:
         generateValue: true
       - key: INSPECTOR_KEY
         generateValue: true
+      - key: WHATSAPP_PARCEL_KEY
+        generateValue: true

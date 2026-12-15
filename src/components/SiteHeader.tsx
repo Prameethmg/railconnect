@@ -1,10 +1,12 @@
-import { currentLanguage, setLanguage, type Language } from '../language'
+import { useSyncExternalStore } from 'react'
+import { currentLanguage, setLanguage, subscribeLanguage, type Language } from '../language'
 import { TrainFront } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { SafetyPanel } from './SafetyPanel'
 
 export function SiteHeader() {
   const { pathname } = useLocation()
+  const language = useSyncExternalStore(subscribeLanguage, currentLanguage)
 
   return (
     <header className="site-header">
@@ -17,7 +19,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <select className="language-select" translate="no" aria-label="Language / भाषा / ಭಾಷೆ"
-          defaultValue={currentLanguage()} onChange={event => setLanguage(event.target.value as Language)}>
+          value={language} onChange={event => setLanguage(event.target.value as Language)}>
           <option value="en">English</option>
           <option value="hi">हिन्दी</option>
           <option value="kn">ಕನ್ನಡ</option>
