@@ -1,15 +1,19 @@
 # Deploy RailConnect on Render
 
-This repository includes the website at the root and the Bun WhatsApp bot in whatsapp/. Render runs both processes in a single paid Node web service. The public Express server routes /webhook to the local bot. The bot uses the same booking database to send paid demo tickets to linked chats.
+The website and WhatsApp bot share one free Render web service. Express serves the site and forwards /webhook to the Bun bot in whatsapp/. Both processes use the same booking database.
 
 1. Open [Render Blueprints](https://dashboard.render.com/blueprints), choose New Blueprint and connect Prameethmg/railconnect on main. Use render.yaml at the repository root.
-2. Review the price of 0.5c-512mb in Singapore plus a 1 GB persistent disk. The free web service sleeps when idle and cannot attach this disk. Keep a single instance.
+2. Verify that the preview shows one Free web service and no persistent disk. If a paid instance appears, cancel and reopen the Blueprint using the latest main commit.
 3. Enter WA_PHONE_ID, WA_TOKEN, WA_APP_SECRET and WA_VERIFY_TOKEN in the Render prompts. Use the values from your local bot .env and a valid long-lived Meta system user token with access to the WhatsApp number. A temporary testing token will expire. Never commit credentials. Render generates separate station, admin and inspector keys.
 4. Deploy and wait for Live. Open the assigned HTTPS URL and /api/health. By default both QR and WhatsApp links use RENDER_EXTERNAL_URL automatically. Leave PUBLIC_APP_BASE_URL unset unless using a custom website domain.
 5. In Meta's WhatsApp webhook configuration, replace the old ngrok callback with the assigned HTTPS address followed by /webhook. Use the same WA_VERIFY_TOKEN. Verify and save, then ensure messages is subscribed.
 6. Send Hi from a registered WhatsApp test recipient. Use a new Open booking button, complete the simulated payment and check for the ticket in that chat. Do this before shutting down the local tunnels. Old buttons still point at ngrok. If verification fails, leave the local tunnels running and restore the previous callback.
 
-The disk starts empty. Previous PC bookings and linked sessions are not copied. Both SQLite databases persist under /var/data. A deploy or restart can interrupt an in-progress chat. This is a demo with simulated payments and fictional tickets. Check [Render disk limitations](https://render.com/docs/disks) and set up backups before storing important data.
+## Wake the demo
+
+The [free service](https://render.com/docs/free) sleeps after 15 minutes without incoming traffic. Before testing WhatsApp, open /api/health on the Render URL and wait for the JSON status to show ok. Then send Hi and open a fresh booking button.
+
+Both SQLite files live in temporary storage under /tmp. Sleep, restarts and deployments can erase bookings, tickets and links. Download tickets you want to keep. This demo uses simulated payments and fictional tickets.
 
 ## Local combined test
 

@@ -2,15 +2,11 @@ services:
   - type: web
     name: railconnect
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     buildCommand: npm ci --include=dev && npm run build && cd whatsapp && bun install --frozen-lockfile
     startCommand: node --import tsx server/index.ts
     healthCheckPath: /api/health
-    disk:
-      name: railconnect-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "24.18.0"
@@ -21,9 +17,9 @@ services:
       - key: RUN_WHATSAPP
         value: "true"
       - key: DATABASE_PATH
-        value: /var/data/railconnect.db
+        value: /tmp/railconnect.db
       - key: DB_FILE
-        value: /var/data/railconnect.sqlite
+        value: /tmp/railconnect.sqlite
       - key: PAYMENT_PROVIDER
         value: mock
       - key: PAYMENT_DEMO_MODE
